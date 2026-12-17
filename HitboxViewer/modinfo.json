@@ -1,0 +1,9 @@
+{
+    "id": "CaptainRedstone.HitboxViewer",
+    "name": "Hitbox Viewer",
+    "version": "1.0.0",
+    "authors": "Captain Redstone",
+    "description": "Lets you see exact hitboxes of BodyChunks, BodyParts, and terrain.",
+    "tags": [ "Tools" ],
+    "checksum_override_version": true
+}

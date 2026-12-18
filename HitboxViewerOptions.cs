@@ -46,7 +46,7 @@ public class HitboxViewerOptions : OptionInterface
             [
                 [
                     new OpLabel(0f, 0f, "BodyChunk settings:"),
-                    BodyChunkColorPicker = new OpColorPicker(BodyChunkColor, new(0f, 0f)) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP"}
+                    BodyChunkColorPicker = new OpColorPicker(BodyChunkColor, new(0f, 0f)) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP"},
                 ],
                 [
                     new OpLabel(0f, 0f, "Enable BodyChunks?") { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
@@ -54,6 +54,8 @@ public class HitboxViewerOptions : OptionInterface
                     new OpLabel(0f, 0f, "BodyChunk thickness") { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
                     BodyChunkOpacityTextbox = new OpTextBox(BodyChunkOpacity, new(0f, 0f), 0f) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
                 ],
+            ],
+            [
                 [
                     new OpLabel(0f, 0f, "BodyPart settings:"),
                     BodyPartColorPicker = new OpColorPicker(BodyPartColor, new(0f, 0f)) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP"},
@@ -103,7 +105,7 @@ public class HitboxViewerOptions : OptionInterface
             for (int j = 0; j < inputList[i].Count; j++)
             {
                 float currentSubRowHeight = 0f;
-                for (int k = 0; k < inputList[i][j].Count; k++)
+                for (int k = inputList[i][j].Count - 1; k >= 0; k--) //I hate iterating backwards but remix hates making sense, so I guess we're even.
                 {
                     currentElement = inputList[i][j][k];
                     if (currentElement is OpTextBox)
@@ -118,12 +120,14 @@ public class HitboxViewerOptions : OptionInterface
                         (currentElement as OpHoldButton).OnPressDone += (UIfocusable) => { currentElement.PlaySound(SoundID.MENU_Continue_From_Sleep_Death_Screen); };
                     }
                     currentElement.PosY += currentSubRowHeight;
-                    currentSubRowHeight -= currentElement.size.y + verticalBuffer;
+                    currentSubRowHeight += currentElement.size.y + verticalBuffer;
                 }
                 for (int k = 0; k < inputList[i][j].Count; k++)
                 {
-                    LogDebug(inputList[i][j][k].PosY + " " + currentSubRowHeight);
+                    inputList[i][j][k].PosY -= currentSubRowHeight;
+                    LogDebug("PosY " + inputList[i][j][k].PosY);
                 }
+                LogDebug("Subrow height: " + currentSubRowHeight);
             }
         }
         //Vertically center subrows and apply mainrow relative height.
@@ -133,21 +137,22 @@ public class HitboxViewerOptions : OptionInterface
             currentHeight -= inputList[i].First().First() is OpLabel && i > 0 ? lineBreak : 0f; //Maybe the real torment nexus was the remix menus we made along the way
             for (int j = 0; j < inputList[i].Count; j++) //Find subrow height
             {
-                currentElement = inputList[i][j].Last();
-                maxColumnHeight = Mathf.Max(maxColumnHeight, (0f - currentElement.PosY) + currentElement.size.y);
+                maxColumnHeight = Mathf.Min(maxColumnHeight, inputList[i][j].Last().PosY);
             }
+            LogDebug("");
+            LogDebug("Max height: " + maxColumnHeight);
             for (int j = 0; j < inputList[i].Count; j++) //Center subrow and apply row spacing
             {
-                currentElement = inputList[i][j].Last();
-                float currentColumnHeight = currentElement.PosY + currentElement.size.y;
-                for (int k = 0; k < inputList[i][j].Count; k++)
+                float currentColumnHeight = inputList[i][j].Last().PosY;
+                LogDebug("Current height: " + currentColumnHeight);
+                for (int k = 0; k < inputList[i][j].Count; k++) //STOP BREAKING
                 {
                     currentElement = inputList[i][j][k];
-                    currentElement.PosY -= i > 0 ? (maxColumnHeight + currentColumnHeight) / 2f : 0f; //Subrow alignment
+                    currentElement.PosY += (maxColumnHeight - currentColumnHeight) / 2f; //Subrow alignment
                     currentElement.PosY += currentHeight; //Row transform
                 }
             }
-            currentHeight -= i > 0 ? maxColumnHeight + verticalBuffer : 0f;
+            currentHeight += maxColumnHeight - verticalBuffer;
         }
         //Apply horizontal spacing.
         for (int i = 0; i < inputList.Count; i++)
@@ -163,8 +168,7 @@ public class HitboxViewerOptions : OptionInterface
                 }
                 for (int k = 0; k < inputList[i][j].Count; k++) //Apply subrow width
                 {
-                    currentElement = inputList[i][j][k];
-                    currentElement.PosX += currentDepth;
+                    inputList[i][j][k].PosX += currentDepth;
                 }
                 currentDepth += maxColumnWidth + horizontalBuffer;
             }

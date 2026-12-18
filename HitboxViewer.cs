@@ -18,9 +18,8 @@ namespace HitboxViewer;
 [BepInPlugin("CaptainRedstone.HitboxViewer", "HitboxViewer", "1.0.0")]
 /*TODO
  - Rename mod to "hitbox visualizer"
- - BodyParts
+ - Limbs?
  - Terrain (uhg)
- - THE STUPID REMIX MENU
 */
 
 public partial class HitboxViewer : BaseUnityPlugin
@@ -53,6 +52,8 @@ public partial class HitboxViewer : BaseUnityPlugin
         {
             MachineConnector.SetRegisteredOI("CaptainRedstone.HitboxViewer", optionsInstance);
             On.BodyChunk.Update += BodyChunk_Update;
+            On.BodyPart.Update += BodyPart_Update;
+            On.GenericBodyPart.Update += GenericBodyPart_Update;
             On.RoomCamera.ClearAllSprites += RoomCamera_ClearAllSprites;
             On.RoomCamera.ctor += RoomCamera_ctor;
             On.RainWorldGame.Update += RainWorldGame_Update;
@@ -61,33 +62,66 @@ public partial class HitboxViewer : BaseUnityPlugin
         catch (Exception ex) { LogFatal(ex); }
     }
 
+
     private void RainWorldGame_Update(On.RainWorldGame.orig_Update orig, RainWorldGame self)
     {
-        for (int i = 0; i < BodyChunkVfxList.Count; i++)
+        for (int i = 0; i < CircleVfxList.Count; i++)
         {
-            BodyChunkVfxList[i].bodyChunkVfx.wasUpdated = false;
+            CircleVfxList[i].CircleVfx.wasUpdated = false;
         }
         orig(self);
-        for (int i=0; i<BodyChunkVfxList.Count; i++)
+        for (int i=0; i<CircleVfxList.Count; i++)
         {
-            if (BodyChunkVfxList[i].bodyChunkVfx.wasUpdated == false && !self.GamePaused)
+            if (CircleVfxList[i].CircleVfx.wasUpdated == false && !self.GamePaused)
             {
-                BodyChunkCwt.Remove(BodyChunkVfxList[i].bodyChunkVfx.owner);
-                BodyChunkVfxList[i].bodyChunkVfx.circleSprite.RemoveFromContainer();
-                BodyChunkVfxList[i].bodyChunkVfx = null;
-                BodyChunkVfxList.Remove(BodyChunkVfxList[i]);
+                if (CircleVfxList[i].CircleVfx.bodyChunk is not null)
+                {
+                    BodyChunkCwt.Remove(CircleVfxList[i].CircleVfx.bodyChunk);
+                }
+                else if (CircleVfxList[i].CircleVfx.bodyPart is not null)
+                {
+                    BodyPartCwt.Remove(CircleVfxList[i].CircleVfx.bodyPart);
+                }
+                else
+                {
+                    LogWarning("Found a CircleVfx with no registered owner?! This should be impossible.");
+                }
+                CircleVfxList[i].CircleVfx.circleSprite.RemoveFromContainer();
+                CircleVfxList[i].CircleVfx = null;
+                CircleVfxList.Remove(CircleVfxList[i]);
                 i--;
             }
         }
     }
     private void BodyChunk_Update(On.BodyChunk.orig_Update orig, BodyChunk self)
     {
+        orig(self);
+        if (!optionsInstance.EnableBodyChunks.Value) { return; }
         if (!BodyChunkCwt.TryGetValue(self, out _))
         {
-            SetBodyChunkVfx(self);
+            SetCircleVfx(self);
         }
-        GetBodyChunkVfx(self).bodyChunkVfx.Update(self);
+        GetCircleVfx(self).CircleVfx.Update();
+    }
+    private void BodyPart_Update(On.BodyPart.orig_Update orig, BodyPart self)
+    {
         orig(self);
+        if (!optionsInstance.EnableBodyParts.Value) { return; }
+        if (!BodyPartCwt.TryGetValue(self, out _))
+        {
+            SetCircleVfx(self);
+        }
+        GetCircleVfx(self).CircleVfx.Update();
+    }
+    private void GenericBodyPart_Update(On.GenericBodyPart.orig_Update orig, GenericBodyPart self)
+    {
+        orig(self);
+        if (!optionsInstance.EnableBodyParts.Value) { return; }
+        if (!BodyPartCwt.TryGetValue(self, out _))
+        {
+            SetCircleVfx(self);
+        }
+        GetCircleVfx(self).CircleVfx.Update();
     }
     private void RoomCamera_ClearAllSprites(On.RoomCamera.orig_ClearAllSprites orig, RoomCamera self)
     {
@@ -110,51 +144,87 @@ public partial class HitboxViewer : BaseUnityPlugin
         }
     }
 
-    public static List<BodyChunkVfxWrapper> BodyChunkVfxList = [];
-    public static ConditionalWeakTable<BodyChunk, BodyChunkVfxWrapper> BodyChunkCwt = new();
+    public static List<CircleVfxWrapper> CircleVfxList = [];
+    public static ConditionalWeakTable<BodyChunk, CircleVfxWrapper> BodyChunkCwt = new();
+    public static ConditionalWeakTable<BodyPart, CircleVfxWrapper> BodyPartCwt = new();
     public static class CameraContainer
     {
         public static FContainer container;
         public static RoomCamera camera;
     }
-    public class BodyChunkVfxWrapper
+    public class CircleVfxWrapper
     {
-        public BodyChunkVfx bodyChunkVfx;
+        public CircleVfx CircleVfx;
     }
-    public static void SetBodyChunkVfx(BodyChunk self)
+    public static void SetCircleVfx(BodyChunk self)
     {
-        BodyChunkCwt.GetOrCreateValue(self).bodyChunkVfx = new BodyChunkVfx(self);
-        BodyChunkVfxList.Add(GetBodyChunkVfx(self));
+        BodyChunkCwt.GetOrCreateValue(self).CircleVfx = new CircleVfx(self);
+        CircleVfxList.Add(GetCircleVfx(self));
     }
-    public static BodyChunkVfxWrapper GetBodyChunkVfx(BodyChunk self)
+    public static void SetCircleVfx(BodyPart self)
+    {
+        BodyPartCwt.GetOrCreateValue(self).CircleVfx = new CircleVfx(self);
+        CircleVfxList.Add(GetCircleVfx(self));
+    }
+    public static CircleVfxWrapper GetCircleVfx(BodyChunk self)
     {
         BodyChunkCwt.TryGetValue(self, out var results);
         return results;
     }
-    public class BodyChunkVfx
+    public static CircleVfxWrapper GetCircleVfx(BodyPart self)
+    {
+        BodyPartCwt.TryGetValue(self, out var results);
+        return results;
+    }
+    public class CircleVfx
     {
         public bool wasUpdated = true;
-        public BodyChunk owner;
+        public PhysicalObject physicalObject;
+        public BodyChunk bodyChunk;
+        public BodyPart bodyPart;
         public FSprite circleSprite;
-        public BodyChunkVfx(BodyChunk self)
+        public CircleVfx(BodyChunk self)
         {
-            owner = self;
+            physicalObject = self.owner;
+            bodyChunk = self;
+            float diameter = Math.Max(optionsInstance.MinSpriteDiameter.Value, self.rad * 2f);
             circleSprite = new FSprite("Futile_White")
             {
-                width = self.rad * 2f,
-                height = self.rad * 2f,
+                width = diameter,
+                height = diameter,
                 color = optionsInstance.BodyChunkColor.Value,
-                alpha = optionsInstance.BodyChunkOpacity.Value,
-                isVisible = true,
+                alpha = Math.Min(optionsInstance.BodyChunkOpacity.Value, (optionsInstance.MaxSpriteThickness.Value * 2) / diameter),
                 shader = CameraContainer.camera.game.rainWorld.Shaders["VectorCircle"]
             };
             CameraContainer.container.AddChild(circleSprite);
         }
-        public void Update(BodyChunk self)
+        public CircleVfx(BodyPart self)
+        {
+            physicalObject = self.owner.owner;
+            bodyPart = self;
+            float diameter = Math.Max(optionsInstance.MinSpriteDiameter.Value, self.rad * 2f);
+            circleSprite = new FSprite("Futile_White")
+            {
+                width = diameter,
+                height = diameter,
+                color = optionsInstance.BodyPartColor.Value,
+                alpha = Math.Min(optionsInstance.BodyPartOpacity.Value, (optionsInstance.MaxSpriteThickness.Value * 2) / diameter),
+                shader = CameraContainer.camera.game.rainWorld.Shaders["VectorCircle"]
+            };
+            CameraContainer.container.AddChild(circleSprite);
+        }
+        public void Update()
         {
             wasUpdated = true;
-            circleSprite.SetPosition(self.pos - CameraContainer.camera.pos);
-            circleSprite.isVisible = !self.owner.slatedForDeletetion && self.owner.room == CameraContainer.camera.room;
+            circleSprite.isVisible = !physicalObject.slatedForDeletetion && physicalObject.room == CameraContainer.camera.room;
+            if (bodyChunk is not null)
+            {
+                circleSprite.SetPosition(bodyChunk.pos - CameraContainer.camera.pos);
+            }
+            else if (bodyPart is not null)
+            {
+                circleSprite.SetPosition(bodyPart.pos - CameraContainer.camera.pos);
+            }
         }
     }
 }

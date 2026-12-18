@@ -14,6 +14,8 @@ public class HitboxViewerOptions : OptionInterface
     public readonly Configurable<float> BodyChunkOpacity;
     public readonly Configurable<float> BodyPartOpacity;
     public readonly Configurable<float> TerrainOpacity;
+    public readonly Configurable<float> MinSpriteDiameter;
+    public readonly Configurable<float> MaxSpriteThickness;
     public readonly Configurable<Color> BodyChunkColor;
     public readonly Configurable<Color> BodyPartColor;
 
@@ -23,17 +25,21 @@ public class HitboxViewerOptions : OptionInterface
     public OpTextBox BodyChunkOpacityTextbox;
     public OpTextBox BodyPartOpacityTextbox;
     public OpTextBox TerrainOpacityTextbox;
+    public OpTextBox MinSpriteDiameterTextbox;
+    public OpTextBox MaxSpriteThicknessTextbox;
     public OpColorPicker BodyChunkColorPicker;
     public OpColorPicker BodyPartColorPicker;
 
     public HitboxViewerOptions()
     {
         EnableBodyChunks = config.Bind("EnableBodyChunks", true);
-        EnableBodyParts = config.Bind("EnableBodyParts", false);
+        EnableBodyParts = config.Bind("EnableBodyParts", true);
         EnableTerrain = config.Bind("EnableTerrain", false);
         BodyChunkOpacity = config.Bind("BodyChunkOpacity", 0.25f);
         BodyPartOpacity = config.Bind("BodyPartOpacity", 0.25f);
         TerrainOpacity = config.Bind("TerrainOpacity", 0.25f);
+        MinSpriteDiameter = config.Bind("MinSpriteDiameter", 3f);
+        MaxSpriteThickness = config.Bind("MaxSpriteThickness", 3f);
         BodyChunkColor = config.Bind("BodyChunkColor", new Color(1f, 0f, 1f));
         BodyPartColor = config.Bind("BodyPartColor", new Color(0f, 1f, 1f));
     }
@@ -54,8 +60,6 @@ public class HitboxViewerOptions : OptionInterface
                     new OpLabel(0f, 0f, "BodyChunk thickness") { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
                     BodyChunkOpacityTextbox = new OpTextBox(BodyChunkOpacity, new(0f, 0f), 0f) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
                 ],
-            ],
-            [
                 [
                     new OpLabel(0f, 0f, "BodyPart settings:"),
                     BodyPartColorPicker = new OpColorPicker(BodyPartColor, new(0f, 0f)) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP"},
@@ -67,6 +71,12 @@ public class HitboxViewerOptions : OptionInterface
                     BodyPartOpacityTextbox = new OpTextBox(BodyPartOpacity, new(0f, 0f), 0f) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
                 ],
             ],
+            [
+                [MinSpriteDiameterTextbox = new OpTextBox(MinSpriteDiameter, new(0f, 0f), 0f) { description = "Sets a minimum size (in pixels) for BodyChunk and BodyPart hitbox graphics, so extremely small sprites aren't effectively invisible." }],
+                [new OpLabel(0f, 0f, "Minimum Sprite Diameter") { description = MinSpriteDiameterTextbox.description }],
+                [MaxSpriteThicknessTextbox = new OpTextBox(MaxSpriteThickness, new(0f, 0f), 0f) { description = "Sets a maximum thickness (in pixels) for BodyChunk and BodyPart hitbox graphics, so extremely large sprites don't obscure too much of the screen." }],
+                [new OpLabel(0f, 0f, "Maximum Sprite Thickness") { description = MaxSpriteThicknessTextbox.description }],
+            ],
             //[
             //    EnableTerrainCheckbox = new OpCheckBox(EnableTerrain, 0f, 0f) { description = "Enables terrain/geometry since it doesn't always line up with graphics. Looking at you Downpour." },
             //    new OpLabel(0f, 0f, "Enable Terrain?") { description = EnableTerrainCheckbox.description },
@@ -74,6 +84,11 @@ public class HitboxViewerOptions : OptionInterface
         ];
         opTab.AddItems(BuildRemixElements(UnbuiltPlayerOptions));
     }
+    public override void Update()
+    {
+
+    }
+
     public UIelement[] BuildRemixElements(List<List<List<UIelement>>> inputList, bool includeTitle = true)
     { //"I'm glad I'll never have to touch this again" - Me before having to rewrite most of it because OpColorPicker is too FAT.
         static int RealModulo(int dividend, int divisor)
@@ -120,16 +135,16 @@ public class HitboxViewerOptions : OptionInterface
                         (currentElement as OpHoldButton).OnPressDone += (UIfocusable) => { currentElement.PlaySound(SoundID.MENU_Continue_From_Sleep_Death_Screen); };
                     }
                     currentElement.PosY += currentSubRowHeight;
-                    currentSubRowHeight += currentElement.size.y + verticalBuffer;
+                    currentSubRowHeight += currentElement.size.y + verticalBuffer + (currentElement is OpLabel && k > 0? lineBreak : 0f);
                 }
+                currentSubRowHeight -= verticalBuffer;
                 for (int k = 0; k < inputList[i][j].Count; k++)
                 {
                     inputList[i][j][k].PosY -= currentSubRowHeight;
-                    LogDebug("PosY " + inputList[i][j][k].PosY);
                 }
-                LogDebug("Subrow height: " + currentSubRowHeight);
             }
         }
+        currentHeight -= inputList[0][0][0].PosY; //Fixes the first element from offsetting itself WITHOUT giving the subrow spacer an aneurysm.
         //Vertically center subrows and apply mainrow relative height.
         for (int i = 0; i < inputList.Count; i++)
         {
@@ -139,17 +154,13 @@ public class HitboxViewerOptions : OptionInterface
             {
                 maxColumnHeight = Mathf.Min(maxColumnHeight, inputList[i][j].Last().PosY);
             }
-            LogDebug("");
-            LogDebug("Max height: " + maxColumnHeight);
             for (int j = 0; j < inputList[i].Count; j++) //Center subrow and apply row spacing
             {
-                float currentColumnHeight = inputList[i][j].Last().PosY;
-                LogDebug("Current height: " + currentColumnHeight);
                 for (int k = 0; k < inputList[i][j].Count; k++) //STOP BREAKING
                 {
                     currentElement = inputList[i][j][k];
-                    currentElement.PosY += (maxColumnHeight - currentColumnHeight) / 2f; //Subrow alignment
-                    currentElement.PosY += currentHeight; //Row transform
+                    currentElement.PosY += (maxColumnHeight - inputList[i][j].Last().PosY) / 2f; //Subrow alignment
+                    currentElement.PosY += currentHeight; //Row translation
                 }
             }
             currentHeight += maxColumnHeight - verticalBuffer;
@@ -198,11 +209,10 @@ public class HitboxViewerOptions : OptionInterface
             {
                 tempList.Add(inputList[i][j].Where(element => element is UIfocusable).ToList().ConvertAll(element => element as UIfocusable));
             }
-            if (tempList[0].Count > 0)
-            {
-                keybinderList.Add(tempList);
-            }
+            keybinderList.Add([.. tempList.Where(element => element.Count > 0)]);
         }
+        keybinderList = [.. keybinderList.Where(element => element.Count > 0)];
+
         for (int i = 0; i < keybinderList.Count; i++) //Rebind the focusables
         {
             for (int j = 0; j < keybinderList[i].Count; j++)
@@ -213,8 +223,8 @@ public class HitboxViewerOptions : OptionInterface
                     int iDest = RealModulo(i - 1, keybinderList.Count);
                     int jDest = Mathf.Min(j, keybinderList[RealModulo(i - 1, keybinderList.Count)].Count - 1);
                     bool kFlag = k > 0;
-                    keybinderList[i][j][k].SetNextFocusable(UIfocusable.NextDirection.Up, keybinderList[kFlag ? i : iDest][kFlag ? j : jDest][kFlag ? k - 1 : keybinderList[iDest][jDest].Count - 1]);
-                    
+                    keybinderList[i][j][k].SetNextFocusable(UIfocusable.NextDirection.Up, keybinderList[kFlag ? i : iDest][kFlag ? j : jDest][kFlag ? k - 1 : Mathf.Max(0, keybinderList[iDest][jDest].Count - 1)]);
+
                     iDest = RealModulo(i + 1, keybinderList.Count);
                     jDest = Mathf.Min(j, keybinderList[RealModulo(i + 1, keybinderList.Count)].Count - 1);
                     kFlag = k < keybinderList[i][j].Count - 1;
@@ -237,8 +247,8 @@ public class HitboxViewerOptions : OptionInterface
             scrollBox.SetNextFocusable(UIfocusable.NextDirection.Up, keybinderList.First().First().First());    //this isn't really a bad workaround, but I got SO CLOSE to perfect behavior, and so many approaches were SO CLOSE to a fix.
         }
 
-
         //This is my emotional support scug. Please do not wake him. His functionality was a slog, but I love him anyway.
+        currentHeight += verticalBuffer;
         FSprite scugSprite = new("slugcatSleeping") { width = 37f, height = 20f, x = 18.5f, y = 10f};
         OpContainer scugContainer = new(new((scrollBox.size.x - scrollBoxEdgePadding.x) - scugSprite.width, currentHeight))
         { size = new(scugSprite.width, scugSprite.height), description = "He sleeps, for he knows not of the horrors of building a remix menu." };
@@ -279,9 +289,5 @@ public class HitboxViewerOptions : OptionInterface
 
 
         return [.. outputList];
-    }
-    public override void Update()
-    {
-
     }
 }

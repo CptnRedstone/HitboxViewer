@@ -17,7 +17,6 @@ namespace HitboxViewer;
 [Description("Hello Dataminer! Here's my source code: https://github.com/CptnRedstone/HitboxViewer")]
 [BepInPlugin("CaptainRedstone.HitboxViewer", "HitboxViewer", "1.0.0")]
 /*TODO
- - Rename mod to "hitbox visualizer"
  - Limbs?
  - Terrain (uhg)
 */
@@ -54,6 +53,7 @@ public partial class HitboxViewer : BaseUnityPlugin
             On.BodyChunk.Update += BodyChunk_Update;
             On.BodyPart.Update += BodyPart_Update;
             On.GenericBodyPart.Update += GenericBodyPart_Update;
+            On.Limb.Update += Limb_Update;
             On.RoomCamera.ClearAllSprites += RoomCamera_ClearAllSprites;
             On.RoomCamera.ctor += RoomCamera_ctor;
             On.RainWorldGame.Update += RainWorldGame_Update;
@@ -61,7 +61,6 @@ public partial class HitboxViewer : BaseUnityPlugin
         }
         catch (Exception ex) { LogFatal(ex); }
     }
-
 
     private void RainWorldGame_Update(On.RainWorldGame.orig_Update orig, RainWorldGame self)
     {
@@ -74,18 +73,9 @@ public partial class HitboxViewer : BaseUnityPlugin
         {
             if (CircleVfxList[i].CircleVfx.wasUpdated == false && !self.GamePaused)
             {
-                if (CircleVfxList[i].CircleVfx.bodyChunk is not null)
-                {
-                    BodyChunkCwt.Remove(CircleVfxList[i].CircleVfx.bodyChunk);
-                }
-                else if (CircleVfxList[i].CircleVfx.bodyPart is not null)
-                {
-                    BodyPartCwt.Remove(CircleVfxList[i].CircleVfx.bodyPart);
-                }
-                else
-                {
-                    LogWarning("Found a CircleVfx with no registered owner?! This should be impossible.");
-                }
+                if (CircleVfxList[i].CircleVfx.bodyChunk is not null) { BodyChunkCwt.Remove(CircleVfxList[i].CircleVfx.bodyChunk); }
+                else if (CircleVfxList[i].CircleVfx.bodyPart is not null) { BodyPartCwt.Remove(CircleVfxList[i].CircleVfx.bodyPart); }
+                else { LogWarning("Found a CircleVfx with no registered owner?! This is bad and should be impossible!"); }
                 CircleVfxList[i].CircleVfx.circleSprite.RemoveFromContainer();
                 CircleVfxList[i].CircleVfx = null;
                 CircleVfxList.Remove(CircleVfxList[i]);
@@ -120,6 +110,16 @@ public partial class HitboxViewer : BaseUnityPlugin
         if (!BodyPartCwt.TryGetValue(self, out _))
         {
             SetCircleVfx(self);
+        }
+        GetCircleVfx(self).CircleVfx.Update();
+    }
+    private void Limb_Update(On.Limb.orig_Update orig, Limb self)
+    {
+        orig(self);
+        if (!optionsInstance.EnableLimbs.Value) { return; }
+        if (!BodyPartCwt.TryGetValue(self, out _))
+        {
+            SetCircleVfx(self, true);
         }
         GetCircleVfx(self).CircleVfx.Update();
     }
@@ -161,9 +161,9 @@ public partial class HitboxViewer : BaseUnityPlugin
         BodyChunkCwt.GetOrCreateValue(self).CircleVfx = new CircleVfx(self);
         CircleVfxList.Add(GetCircleVfx(self));
     }
-    public static void SetCircleVfx(BodyPart self)
+    public static void SetCircleVfx(BodyPart self, bool isLimb = false)
     {
-        BodyPartCwt.GetOrCreateValue(self).CircleVfx = new CircleVfx(self);
+        BodyPartCwt.GetOrCreateValue(self).CircleVfx = new CircleVfx(self, isLimb);
         CircleVfxList.Add(GetCircleVfx(self));
     }
     public static CircleVfxWrapper GetCircleVfx(BodyChunk self)
@@ -198,7 +198,7 @@ public partial class HitboxViewer : BaseUnityPlugin
             };
             CameraContainer.container.AddChild(circleSprite);
         }
-        public CircleVfx(BodyPart self)
+        public CircleVfx(BodyPart self, bool isLimb = false)
         {
             physicalObject = self.owner.owner;
             bodyPart = self;
@@ -207,7 +207,7 @@ public partial class HitboxViewer : BaseUnityPlugin
             {
                 width = diameter,
                 height = diameter,
-                color = optionsInstance.BodyPartColor.Value,
+                color = isLimb ? optionsInstance.LimbColor.Value : optionsInstance.BodyPartColor.Value,
                 alpha = Math.Min(optionsInstance.BodyPartOpacity.Value, (optionsInstance.MaxSpriteThickness.Value * 2) / diameter),
                 shader = CameraContainer.camera.game.rainWorld.Shaders["VectorCircle"]
             };

@@ -10,72 +10,88 @@ public class HitboxViewerOptions : OptionInterface
 {
     public readonly Configurable<bool> EnableBodyChunks;
     public readonly Configurable<bool> EnableBodyParts;
+    public readonly Configurable<bool> EnableLimbs;
     public readonly Configurable<bool> EnableTerrain;
     public readonly Configurable<float> BodyChunkOpacity;
     public readonly Configurable<float> BodyPartOpacity;
+    public readonly Configurable<float> LimbOpacity;
     public readonly Configurable<float> TerrainOpacity;
     public readonly Configurable<float> MinSpriteDiameter;
     public readonly Configurable<float> MaxSpriteThickness;
     public readonly Configurable<Color> BodyChunkColor;
     public readonly Configurable<Color> BodyPartColor;
+    public readonly Configurable<Color> LimbColor;
 
     public OpCheckBox EnableBodyChunksCheckbox;
     public OpCheckBox EnableBodyPartsCheckbox;
+    public OpCheckBox EnableLimbsCheckbox;
     public OpCheckBox EnableTerrainCheckbox;
     public OpTextBox BodyChunkOpacityTextbox;
     public OpTextBox BodyPartOpacityTextbox;
+    public OpTextBox LimbOpacityTextbox;
     public OpTextBox TerrainOpacityTextbox;
     public OpTextBox MinSpriteDiameterTextbox;
     public OpTextBox MaxSpriteThicknessTextbox;
     public OpColorPicker BodyChunkColorPicker;
     public OpColorPicker BodyPartColorPicker;
+    public OpColorPicker LimbColorPicker;
 
     public HitboxViewerOptions()
     {
         EnableBodyChunks = config.Bind("EnableBodyChunks", true);
         EnableBodyParts = config.Bind("EnableBodyParts", true);
+        EnableLimbs = config.Bind("EnableLimbs", true);
         EnableTerrain = config.Bind("EnableTerrain", false);
         BodyChunkOpacity = config.Bind("BodyChunkOpacity", 0.25f);
         BodyPartOpacity = config.Bind("BodyPartOpacity", 0.25f);
+        LimbOpacity = config.Bind("LimbOpacity", 0.25f);
         TerrainOpacity = config.Bind("TerrainOpacity", 0.25f);
         MinSpriteDiameter = config.Bind("MinSpriteDiameter", 3f);
         MaxSpriteThickness = config.Bind("MaxSpriteThickness", 3f);
         BodyChunkColor = config.Bind("BodyChunkColor", new Color(1f, 0f, 1f));
         BodyPartColor = config.Bind("BodyPartColor", new Color(0f, 1f, 1f));
+        LimbColor = config.Bind("LimbColor", new Color(0f, 1f, 0f));
     }
     public override void Initialize()
     {
         var opTab = new OpTab(this, "Options");
         Tabs = [opTab];
-        List<List<List<UIelement>>> UnbuiltPlayerOptions =
+        string bodyChunkDescEnd = "\nBodyChunks are what you think of as a \"hitbox\", they collide with terrain and other objects.";
+        string bodyPartDescEnd = "\nBodyParts are like BodyChunks except they don't collide with anything other than terrain; they're mostly used for decoration.";
+        string limbDescEnd = "\nLimbs are a subset of BodyParts used for seeking out a position, such as gripping terrain or other objects.";
+        List <List<List<UIelement>>> UnbuiltPlayerOptions =
         [
             [
-                [
-                    new OpLabel(0f, 0f, "BodyChunk settings:"),
-                    BodyChunkColorPicker = new OpColorPicker(BodyChunkColor, new(0f, 0f)) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP"},
-                ],
-                [
-                    new OpLabel(0f, 0f, "Enable BodyChunks?") { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
-                    EnableBodyChunksCheckbox = new OpCheckBox(EnableBodyChunks, 0f, 0f) { description = "Enables BodyChunks, which are creatures' functional hitboxes." },
-                    new OpLabel(0f, 0f, "BodyChunk thickness") { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
-                    BodyChunkOpacityTextbox = new OpTextBox(BodyChunkOpacity, new(0f, 0f), 0f) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
-                ],
-                [
-                    new OpLabel(0f, 0f, "BodyPart settings:"),
-                    BodyPartColorPicker = new OpColorPicker(BodyPartColor, new(0f, 0f)) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP"},
-                ],
-                [
-                    new OpLabel(0f, 0f, "Enable BodyParts?") { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
-                    EnableBodyPartsCheckbox = new OpCheckBox(EnableBodyParts, 0f, 0f) { description = "Enables BodyParts, which are like BodyChunks but don't themselves have collision." },
-                    new OpLabel(0f, 0f, "BodyPart thickness") { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
-                    BodyPartOpacityTextbox = new OpTextBox(BodyPartOpacity, new(0f, 0f), 0f) { description = "TEMP TEMP DON'T LET REDSTONE FORGET TEMP TEMP" },
-                ],
+                [MinSpriteDiameterTextbox = new OpTextBox(MinSpriteDiameter, new(0f, 0f), 0f) { description = "Sets a minimum size (in pixels) for BodyChunk and BodyPart hitbox graphics, so extremely small sprites aren't effectively invisible." }],
+                [new OpLabel(0f, 0f, "Minimum circle sprite diameter") { description = MinSpriteDiameterTextbox.description }],
+                [MaxSpriteThicknessTextbox = new OpTextBox(MaxSpriteThickness, new(0f, 0f), 0f) { description = "Sets a maximum thickness (in pixels) for BodyChunk and BodyPart hitbox graphics, so extremely large sprites don't obscure too much of the screen." }],
+                [new OpLabel(0f, 0f, "Maximum circle sprite thickness") { description = MaxSpriteThicknessTextbox.description }],
             ],
             [
-                [MinSpriteDiameterTextbox = new OpTextBox(MinSpriteDiameter, new(0f, 0f), 0f) { description = "Sets a minimum size (in pixels) for BodyChunk and BodyPart hitbox graphics, so extremely small sprites aren't effectively invisible." }],
-                [new OpLabel(0f, 0f, "Minimum Sprite Diameter") { description = MinSpriteDiameterTextbox.description }],
-                [MaxSpriteThicknessTextbox = new OpTextBox(MaxSpriteThickness, new(0f, 0f), 0f) { description = "Sets a maximum thickness (in pixels) for BodyChunk and BodyPart hitbox graphics, so extremely large sprites don't obscure too much of the screen." }],
-                [new OpLabel(0f, 0f, "Maximum Sprite Thickness") { description = MaxSpriteThicknessTextbox.description }],
+                [
+                    new OpLabel(0f, 0f, "Enable BodyChunks?")                           { description = "Enables visualization of BodyChunks." + bodyChunkDescEnd },
+                    EnableBodyChunksCheckbox = new OpCheckBox(EnableBodyChunks, 0f, 0f) { description = "Enables visualization of BodyChunks." + bodyChunkDescEnd },
+                    new OpLabel(0f, 0f, "BodyChunk color:")                               { description = "Sets the color for BodyChunks visualizations." + bodyChunkDescEnd },
+                    BodyChunkColorPicker = new OpColorPicker(BodyChunkColor, new(0f, 0f)) { description = "Sets the color for BodyChunks visualizations." + bodyChunkDescEnd },
+                    new OpLabel(0f, 0f, "BodyChunk thickness:")                                { description = "Sets the thickness of BodyChunk visualizations; 0 is 0%, and 1 is 100%." + bodyChunkDescEnd },
+                    BodyChunkOpacityTextbox = new OpTextBox(BodyChunkOpacity, new(0f, 0f), 0f) { description = "Sets the thickness of BodyChunk visualizations; 0 is 0%, and 1 is 100%." + bodyChunkDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Enable BodyParts?")                          { description = "Enables visualization of BodyParts." + bodyPartDescEnd },
+                    EnableBodyPartsCheckbox = new OpCheckBox(EnableBodyParts, 0f, 0f) { description = "Enables visualization of BodyParts." + bodyPartDescEnd },
+                    new OpLabel(0f, 0f, "BodyPart color:")                              { description = "Sets the color for BodyPart visualizations." + bodyPartDescEnd },
+                    BodyPartColorPicker = new OpColorPicker(BodyPartColor, new(0f, 0f)) { description = "Sets the color for BodyPart visualizations." + bodyPartDescEnd },
+                    new OpLabel(0f, 0f, "BodyPart thickness:")                               { description = "Sets the thickness of BodyPart visualizations; 0 is 0%, and 1 is 100%." + bodyPartDescEnd },
+                    BodyPartOpacityTextbox = new OpTextBox(BodyPartOpacity, new(0f, 0f), 0f) { description = "Sets the thickness of BodyPart visualizations; 0 is 0%, and 1 is 100%." + bodyPartDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Enable Limbs?")                      { description = "Enables visualization of Limbs." + limbDescEnd },
+                    EnableLimbsCheckbox = new OpCheckBox(EnableLimbs, 0f, 0f) { description = "Enables visualization of Limbs." + limbDescEnd },
+                    new OpLabel(0f, 0f, "Limb color:")                          { description = "Sets the color for Limb visualizations." + limbDescEnd },
+                    LimbColorPicker = new OpColorPicker(LimbColor, new(0f, 0f)) { description = "Sets the color for Limb visualizations." + limbDescEnd },
+                    new OpLabel(0f, 0f, "Limb thickness:")                           { description = "Sets the thickness of Limb visualizations; 0 is 0%, and 1 is 100%." + limbDescEnd },
+                    LimbOpacityTextbox = new OpTextBox(LimbOpacity, new(0f, 0f), 0f) { description = "Sets the thickness of Limb visualizations; 0 is 0%, and 1 is 100%." + limbDescEnd },
+                ],
             ],
             //[
             //    EnableTerrainCheckbox = new OpCheckBox(EnableTerrain, 0f, 0f) { description = "Enables terrain/geometry since it doesn't always line up with graphics. Looking at you Downpour." },
@@ -102,6 +118,7 @@ public class HitboxViewerOptions : OptionInterface
         float horizontalBuffer = 5f;
         float lineBreak = 10f;
         float opTextBoxWidth = 50f;
+        float opLabelWeirdLengthFixer = -25f;
         Vector2 opHoldButtonSize = new(75f, 25f);
 
         float currentHeight = 0f; //Normally we should start at our target height, but thanks to OpScrollBox we don't *know* what our target height is until AFTER generation.
@@ -123,6 +140,10 @@ public class HitboxViewerOptions : OptionInterface
                 for (int k = inputList[i][j].Count - 1; k >= 0; k--) //I hate iterating backwards but remix hates making sense, so I guess we're even.
                 {
                     currentElement = inputList[i][j][k];
+                    if (currentElement is OpLabel)
+                    {
+                        currentElement._size.x += opLabelWeirdLengthFixer;
+                    }
                     if (currentElement is OpTextBox)
                     {
                         currentElement._size.x = opTextBoxWidth;

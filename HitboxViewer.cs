@@ -17,8 +17,9 @@ namespace HitboxViewer;
 [Description("Hello Dataminer! Here's my source code: https://github.com/CptnRedstone/HitboxViewer")]
 [BepInPlugin("CaptainRedstone.HitboxViewer", "HitboxViewer", "1.0.0")]
 /*TODO
- - Limbs?
- - Terrain (uhg)
+ - Terrain
+ - TerrainCurves
+ - Shortcutpushers?
 */
 
 public partial class HitboxViewer : BaseUnityPlugin
@@ -50,17 +51,21 @@ public partial class HitboxViewer : BaseUnityPlugin
         try
         {
             MachineConnector.SetRegisteredOI("CaptainRedstone.HitboxViewer", optionsInstance);
+
             On.BodyChunk.Update += BodyChunk_Update;
             On.BodyPart.Update += BodyPart_Update;
             On.GenericBodyPart.Update += GenericBodyPart_Update;
             On.Limb.Update += Limb_Update;
+
             On.RoomCamera.ClearAllSprites += RoomCamera_ClearAllSprites;
             On.RoomCamera.ctor += RoomCamera_ctor;
             On.RainWorldGame.Update += RainWorldGame_Update;
+            On.ProcessManager.Update += ProcessManager_Update;
             IsInit = true;
         }
         catch (Exception ex) { LogFatal(ex); }
     }
+
 
     private void RainWorldGame_Update(On.RainWorldGame.orig_Update orig, RainWorldGame self)
     {
@@ -81,6 +86,14 @@ public partial class HitboxViewer : BaseUnityPlugin
                 CircleVfxList.Remove(CircleVfxList[i]);
                 i--;
             }
+        }
+    }
+    private void ProcessManager_Update(On.ProcessManager.orig_Update orig, ProcessManager self, float deltaTime)
+    {
+        orig(self, deltaTime);
+        if (Input.GetKeyDown(optionsInstance.AllHitboxesKeybind.Value))
+        {
+            optionsInstance.EnableAllHitboxes.Value = !optionsInstance.EnableAllHitboxes.Value;
         }
     }
     private void BodyChunk_Update(On.BodyChunk.orig_Update orig, BodyChunk self)
@@ -187,13 +200,13 @@ public partial class HitboxViewer : BaseUnityPlugin
         {
             physicalObject = self.owner;
             bodyChunk = self;
-            float diameter = Math.Max(optionsInstance.MinSpriteDiameter.Value, self.rad * 2f);
+            float diameter = Math.Max(optionsInstance.MinCircleSpriteDiameter.Value, self.rad * 2f);
             circleSprite = new FSprite("Futile_White")
             {
                 width = diameter,
                 height = diameter,
                 color = optionsInstance.BodyChunkColor.Value,
-                alpha = Math.Min(optionsInstance.BodyChunkOpacity.Value, (optionsInstance.MaxSpriteThickness.Value * 2) / diameter),
+                alpha = Math.Min(optionsInstance.BodyChunkThickness.Value / 100f, (optionsInstance.MaxCircleSpriteThickness.Value * 2) / diameter),
                 shader = CameraContainer.camera.game.rainWorld.Shaders["VectorCircle"]
             };
             CameraContainer.container.AddChild(circleSprite);
@@ -202,13 +215,14 @@ public partial class HitboxViewer : BaseUnityPlugin
         {
             physicalObject = self.owner.owner;
             bodyPart = self;
-            float diameter = Math.Max(optionsInstance.MinSpriteDiameter.Value, self.rad * 2f);
+            float diameter = Math.Max(optionsInstance.MinCircleSpriteDiameter.Value, self.rad * 2f);
             circleSprite = new FSprite("Futile_White")
             {
                 width = diameter,
                 height = diameter,
                 color = isLimb ? optionsInstance.LimbColor.Value : optionsInstance.BodyPartColor.Value,
-                alpha = Math.Min(optionsInstance.BodyPartOpacity.Value, (optionsInstance.MaxSpriteThickness.Value * 2) / diameter),
+                alpha = isLimb ? Math.Min(optionsInstance.BodyPartThickness.Value / 100f, (optionsInstance.MaxCircleSpriteThickness.Value * 2) / diameter)
+                               : Math.Min(optionsInstance.LimbThickness.Value / 100f, (optionsInstance.MaxCircleSpriteThickness.Value * 2) / diameter),
                 shader = CameraContainer.camera.game.rainWorld.Shaders["VectorCircle"]
             };
             CameraContainer.container.AddChild(circleSprite);
@@ -216,7 +230,7 @@ public partial class HitboxViewer : BaseUnityPlugin
         public void Update()
         {
             wasUpdated = true;
-            circleSprite.isVisible = !physicalObject.slatedForDeletetion && physicalObject.room == CameraContainer.camera.room;
+            circleSprite.isVisible = optionsInstance.EnableAllHitboxes.Value && !physicalObject.slatedForDeletetion && physicalObject.room == CameraContainer.camera.room;
             if (bodyChunk is not null)
             {
                 circleSprite.SetPosition(bodyChunk.pos - CameraContainer.camera.pos);

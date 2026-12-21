@@ -2,103 +2,323 @@ using Menu.Remix.MixedUI;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using static HitboxViewer.HitboxViewer;
 
 namespace HitboxViewer;
 
 public class HitboxViewerOptions : OptionInterface
 {
-    public readonly Configurable<bool> EnableBodyChunks;
-    public readonly Configurable<bool> EnableBodyParts;
-    public readonly Configurable<bool> EnableLimbs;
-    public readonly Configurable<bool> EnableTerrain;
-    public readonly Configurable<float> BodyChunkOpacity;
-    public readonly Configurable<float> BodyPartOpacity;
-    public readonly Configurable<float> LimbOpacity;
-    public readonly Configurable<float> TerrainOpacity;
-    public readonly Configurable<float> MinSpriteDiameter;
-    public readonly Configurable<float> MaxSpriteThickness;
-    public readonly Configurable<Color> BodyChunkColor;
-    public readonly Configurable<Color> BodyPartColor;
-    public readonly Configurable<Color> LimbColor;
+    public Configurable<KeyCode> AllHitboxesKeybind;
+    public readonly Configurable<bool> EnableAllHitboxes;
+    public readonly Configurable<float> MinCircleSpriteDiameter;
+    public readonly Configurable<float> MaxCircleSpriteThickness;
+    public readonly Configurable<string> LineSpriteType;
+    public readonly List<ListItem> LineSpriteTypes =
+    [
+        new("Wireframe", 0),
+        new("Solid", 1),
+    ];
+    public readonly Configurable<float> LineSpriteOpacity;
 
-    public OpCheckBox EnableBodyChunksCheckbox;
-    public OpCheckBox EnableBodyPartsCheckbox;
-    public OpCheckBox EnableLimbsCheckbox;
-    public OpCheckBox EnableTerrainCheckbox;
-    public OpTextBox BodyChunkOpacityTextbox;
-    public OpTextBox BodyPartOpacityTextbox;
-    public OpTextBox LimbOpacityTextbox;
-    public OpTextBox TerrainOpacityTextbox;
-    public OpTextBox MinSpriteDiameterTextbox;
-    public OpTextBox MaxSpriteThicknessTextbox;
+    public readonly Configurable<Color> BodyChunkColor;
+    public readonly Configurable<float> BodyChunkThickness;
+    public readonly Configurable<bool> EnableBodyChunks;
+    public readonly Configurable<Color> BodyPartColor;
+    public readonly Configurable<float> BodyPartThickness;
+    public readonly Configurable<bool> EnableBodyParts;
+    public readonly Configurable<Color> LimbColor;
+    public readonly Configurable<float> LimbThickness;
+    public readonly Configurable<bool> EnableLimbs;
+
+    public readonly Configurable<Color> TileColor;
+    public readonly Configurable<float> TileThickness;
+    public readonly Configurable<bool> EnableTiles;
+    public readonly Configurable<Color> SemisolidColor;
+    public readonly Configurable<float> SemisolidThickness;
+    public readonly Configurable<bool> EnableSemisolids;
+    public readonly Configurable<Color> PoleColor;
+    public readonly Configurable<float> PoleThickness;
+    public readonly Configurable<bool> EnablePoles;
+    public readonly Configurable<Color> TerrainCurveColor;
+    public readonly Configurable<float> TerrainCurveThickness;
+    public readonly Configurable<bool> EnableTerrainCurves;
+    public readonly Configurable<Color> ShortcutPusherColor;
+    public readonly Configurable<float> ShortcutPusherThickness;
+    public readonly Configurable<bool> EnableShortcutPushers;
+
+
+    public OpHoldButton EnableAllHoldButton;
+    public OpHoldButton EnableObjHoldButton;
+    public OpHoldButton EnableGeoHoldButton;
+    public OpHoldButton EnableNoneHoldButton;
+
+    public OpKeyBinder EnableAllHitboxesKeybinder;
+    public OpCheckBox EnableHitboxesCheckbox;
+    public OpTextBox MinCircleSpriteDiameterTextbox;
+    public OpTextBox MaxCircleSpriteThicknessTextbox;
+    public OpComboBox LineSpriteTypeCombobox;
+    public OpTextBox LineSpriteOpacityTextbox;
+
     public OpColorPicker BodyChunkColorPicker;
+    public OpTextBox BodyChunkThicknessTextbox;
+    public OpCheckBox EnableBodyChunksCheckbox;
     public OpColorPicker BodyPartColorPicker;
+    public OpTextBox BodyPartThicknessTextbox;
+    public OpCheckBox EnableBodyPartsCheckbox;
     public OpColorPicker LimbColorPicker;
+    public OpTextBox LimbThicknessTextbox;
+    public OpCheckBox EnableLimbsCheckbox;
+
+    public OpColorPicker TileColorPicker;
+    public OpTextBox TileThicknessTextbox;
+    public OpCheckBox EnableTilesCheckbox;
+    public OpColorPicker SemisolidColorPicker;
+    public OpTextBox SemisolidThicknessTextbox;
+    public OpCheckBox EnableSemisolidsCheckbox;
+    public OpColorPicker PoleColorPicker;
+    public OpTextBox PoleThicknessTextbox;
+    public OpCheckBox EnablePolesCheckbox;
+    public OpColorPicker TerrainCurveColorPicker;
+    public OpTextBox TerrainCurveThicknessTextbox;
+    public OpCheckBox EnableTerrainCurvesCheckbox;
+    public OpColorPicker ShortcutPusherColorPicker;
+    public OpTextBox ShortcutPusherThicknessTextbox;
+    public OpCheckBox EnableShortcutPushersCheckbox;
+
 
     public HitboxViewerOptions()
     {
-        EnableBodyChunks = config.Bind("EnableBodyChunks", true);
-        EnableBodyParts = config.Bind("EnableBodyParts", true);
-        EnableLimbs = config.Bind("EnableLimbs", true);
-        EnableTerrain = config.Bind("EnableTerrain", false);
-        BodyChunkOpacity = config.Bind("BodyChunkOpacity", 0.25f);
-        BodyPartOpacity = config.Bind("BodyPartOpacity", 0.25f);
-        LimbOpacity = config.Bind("LimbOpacity", 0.25f);
-        TerrainOpacity = config.Bind("TerrainOpacity", 0.25f);
-        MinSpriteDiameter = config.Bind("MinSpriteDiameter", 3f);
-        MaxSpriteThickness = config.Bind("MaxSpriteThickness", 3f);
+        const bool defaultEnableCircles = true;
+        const bool defaultEnableLines = true;
+        const float defaultCircleThickness = 25f;
+        const float defaultLineThickness = 1f;
+
+        AllHitboxesKeybind = config.Bind("HitboxesKeybind", KeyCode.None);
+        EnableAllHitboxes = config.Bind("EnableHitboxes", true);
+        MinCircleSpriteDiameter = config.Bind("MinCircleSpriteDiameter", 3f);
+        MaxCircleSpriteThickness = config.Bind("MaxCircleSpriteThickness", 3f);
+        LineSpriteType = config.Bind("LineSpriteType", "Wireframe");
+        LineSpriteOpacity = config.Bind("LineSpriteOpacity", 100f);
+
         BodyChunkColor = config.Bind("BodyChunkColor", new Color(1f, 0f, 1f));
+        BodyChunkThickness = config.Bind("BodyChunkThickness", defaultCircleThickness);
+        EnableBodyChunks = config.Bind("EnableBodyChunks", defaultEnableCircles);
         BodyPartColor = config.Bind("BodyPartColor", new Color(0f, 1f, 1f));
+        BodyPartThickness = config.Bind("BodyPartThickness", defaultCircleThickness);
+        EnableBodyParts = config.Bind("EnableBodyParts", defaultEnableCircles);
         LimbColor = config.Bind("LimbColor", new Color(0f, 1f, 0f));
+        LimbThickness = config.Bind("LimbThickness", defaultCircleThickness);
+        EnableLimbs = config.Bind("EnableLimbs", defaultEnableCircles);
+
+        TileColor = config.Bind("TileColor", new Color(1f, 0f, 1f));
+        TileThickness = config.Bind("TileThickness", defaultLineThickness);
+        EnableTiles = config.Bind("EnableTiles", defaultEnableLines);
+        SemisolidColor = config.Bind("SemisolidColor", new Color(0f, 0f, 1f));
+        SemisolidThickness = config.Bind("SemisolidThickness", defaultLineThickness);
+        EnableSemisolids = config.Bind("EnableSemisolids", defaultEnableLines);
+        PoleColor = config.Bind("PoleColor", new Color(0f, 1f, 0f));
+        PoleThickness = config.Bind("PoleThickness", defaultLineThickness);
+        EnablePoles = config.Bind("EnablePoles", defaultEnableLines);
+        TerrainCurveColor = config.Bind("TerrainCurveColor", new Color(1f, 0f, 0f));
+        TerrainCurveThickness = config.Bind("TerrainCurveThickness", defaultLineThickness);
+        EnableTerrainCurves = config.Bind("EnableTerrainCurves", defaultEnableLines);
+        ShortcutPusherColor = config.Bind("ShortcutPusherColor", new Color(1f, 1f, 0f));
+        ShortcutPusherThickness = config.Bind("ShortcutPusherThickness", defaultLineThickness);
+        EnableShortcutPushers = config.Bind("EnableShortcutPushers", defaultEnableLines);
     }
+
+    public void EnableAll(UIfocusable trigger)
+    {
+        EnableBodyChunksCheckbox.value = "true";
+        EnableBodyPartsCheckbox.value = "true";
+        EnableLimbsCheckbox.value = "true";
+
+        EnableTilesCheckbox.value = "true";
+        EnableSemisolidsCheckbox.value = "true";
+        EnablePolesCheckbox.value = "true";
+        EnableTerrainCurvesCheckbox.value = "true";
+        EnableShortcutPushersCheckbox.value = "true";
+    }
+    public void EnableObj(UIfocusable trigger)
+    {
+        EnableBodyChunksCheckbox.value = "true";
+        EnableBodyPartsCheckbox.value = "true";
+        EnableLimbsCheckbox.value = "true";
+
+        EnableTilesCheckbox.value = "false";
+        EnableSemisolidsCheckbox.value = "false";
+        EnablePolesCheckbox.value = "false";
+        EnableTerrainCurvesCheckbox.value = "false";
+        EnableShortcutPushersCheckbox.value = "false";
+    }
+    public void EnableGeo(UIfocusable trigger)
+    {
+        EnableBodyChunksCheckbox.value = "false";
+        EnableBodyPartsCheckbox.value = "false";
+        EnableLimbsCheckbox.value = "false";
+
+        EnableTilesCheckbox.value = "true";
+        EnableSemisolidsCheckbox.value = "true";
+        EnablePolesCheckbox.value = "true";
+        EnableTerrainCurvesCheckbox.value = "true";
+        EnableShortcutPushersCheckbox.value = "true";
+    }
+    public void EnableNone(UIfocusable trigger)
+    {
+        EnableBodyChunksCheckbox.value = "false";
+        EnableBodyPartsCheckbox.value = "false";
+        EnableLimbsCheckbox.value = "false";
+
+        EnableTilesCheckbox.value = "false";
+        EnableSemisolidsCheckbox.value = "false";
+        EnablePolesCheckbox.value = "false";
+        EnableTerrainCurvesCheckbox.value = "false";
+        EnableShortcutPushersCheckbox.value = "false";
+    }
+
     public override void Initialize()
     {
         var opTab = new OpTab(this, "Options");
         Tabs = [opTab];
+        string colorDescStart = "Sets the color for ";
+        string colorDescEnd = " visualizations.";
+        string thicknessDescStart = "Sets the thickness of ";
+        string thicknessDescObjEnd = " visualizations, measured in percent of the circle.";
+        string thicknessDescGeoEnd = " visualizations, measured in pixels.";
+        string enableDescStart = "Toggles visualization of ";
         string bodyChunkDescEnd = "\nBodyChunks are what you think of as a \"hitbox\", they collide with terrain and other objects.";
         string bodyPartDescEnd = "\nBodyParts are like BodyChunks except they don't collide with anything other than terrain; they're mostly used for decoration.";
         string limbDescEnd = "\nLimbs are a subset of BodyParts used for seeking out a position, such as gripping terrain or other objects.";
+        string tileDescEnd = "\n\"Tile\" here refers specifically to grid-mounted, solid 1x1 blocks, and all four slope variants.";
+        string semisolidDescEnd = "\nSemisolids are grid-mounted platforms that you can stand on, or fall through by holding down.";
+        string poleDescEnd = "\nIf you've made it this far, I get the feeling you already know exactly what a pole is.";
+        string terrainCurveDescEnd = "\n\"TerrainCurves\" are smooth, NON-grid-mounted slopes used for Watcher's sand, snow, and dust.";
         List <List<List<UIelement>>> UnbuiltPlayerOptions =
         [
             [
-                [MinSpriteDiameterTextbox = new OpTextBox(MinSpriteDiameter, new(0f, 0f), 0f) { description = "Sets a minimum size (in pixels) for BodyChunk and BodyPart hitbox graphics, so extremely small sprites aren't effectively invisible." }],
-                [new OpLabel(0f, 0f, "Minimum circle sprite diameter") { description = MinSpriteDiameterTextbox.description }],
-                [MaxSpriteThicknessTextbox = new OpTextBox(MaxSpriteThickness, new(0f, 0f), 0f) { description = "Sets a maximum thickness (in pixels) for BodyChunk and BodyPart hitbox graphics, so extremely large sprites don't obscure too much of the screen." }],
-                [new OpLabel(0f, 0f, "Maximum circle sprite thickness") { description = MaxSpriteThicknessTextbox.description }],
+                [EnableAllHoldButton = new OpHoldButton(new Vector2(0f, 0f), new Vector2(0f, 0f), "All Hitboxes")],
+                [EnableObjHoldButton = new OpHoldButton(new Vector2(0f, 0f), new Vector2(0f, 0f), "Just Objects")],
+                [EnableGeoHoldButton = new OpHoldButton(new Vector2(0f, 0f), new Vector2(0f, 0f), "Just Terrain")],
+                [EnableNoneHoldButton = new OpHoldButton(new Vector2(0f, 0f), new Vector2(0f, 0f), "Disable All")],
+                [new OpLabel(0f, 0f, "Quick settings") { description = "Quick settings" }],
+            ],
+            [[new OpLabel(0f, 0f, "General settings:", true) { description = "Settings related to the way the mod operates, and renders hitboxes." }]],
+            [
+                [EnableAllHitboxesKeybinder = new OpKeyBinder(AllHitboxesKeybind, new(0f, 0f), new(0f, 0f), false) { description = "You can set this keybind to toggle whether ALL hitboxes show or not while in-game." }],
+                [new OpLabel(0f, 0f, "In-game hitbox toggle") { description = EnableAllHitboxesKeybinder.description }],
+                [EnableHitboxesCheckbox = new OpCheckBox(EnableAllHitboxes, 0f, 0f) { description = "Toggles whether or not ALL hitbox visualizations start enabled or disabled when launching the game." }],
+                [new OpLabel(0f, 0f, "Hitboxes default on?") { description = EnableHitboxesCheckbox.description }],
+            ],
+            [
+                [MinCircleSpriteDiameterTextbox = new OpTextBox(MinCircleSpriteDiameter, new(0f, 0f), 0f) { description = "Sets a minimum size (in pixels) for circular hitbox graphics, so extremely small hitboxes aren't effectively invisible." }],
+                [new OpLabel(0f, 0f, "Circle sprite minimum diameter (px)") { description = MinCircleSpriteDiameterTextbox.description }],
+                [MaxCircleSpriteThicknessTextbox = new OpTextBox(MaxCircleSpriteThickness, new(0f, 0f), 0f) { description = "Sets a maximum thickness (in pixels) for circular hitbox graphics, so extremely large hitboxes don't obscure too much of the screen." }],
+                [new OpLabel(0f, 0f, "Circle sprite maximum thickness (px)") { description = MaxCircleSpriteThicknessTextbox.description }],
+            ],
+            [
+                [LineSpriteOpacityTextbox = new OpTextBox(LineSpriteOpacity, new(0f, 0f), 0f) { description = "Sets the transparency for line-based hitboxes, measured in percent. Not supported for circular hitboxes, sorry." }],
+                [new OpLabel(0f, 0f, "Line sprite opacity (%)") { description = LineSpriteOpacityTextbox.description }],
+                [LineSpriteTypeCombobox = new OpComboBox(LineSpriteType, new(0f, 0f), 100f, LineSpriteTypes) { description = "Sets the type of line-based hitbox visualization. Despite Remix's best efforts." }],
+                [new OpLabel(0f, 0f, "Line sprite visualization type") { description = LineSpriteTypeCombobox.description }],
+            ],
+            [[new OpLabel(0f, 0f, "Object settings:", true) { description = "Settings related to creature and other object hitboxes." }]],
+            [
+                [
+                    new OpLabel(0f, 0f, "BodyChunk color:")                               { description = colorDescStart + "BodyChunk" + colorDescEnd + bodyChunkDescEnd },
+                    BodyChunkColorPicker = new OpColorPicker(BodyChunkColor, new(0f, 0f)) { description = colorDescStart + "BodyChunk" + colorDescEnd + bodyChunkDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Thickness (%):")                                          { description = thicknessDescStart + "BodyChunk" + thicknessDescObjEnd + bodyChunkDescEnd },
+                    BodyChunkThicknessTextbox = new OpTextBox(BodyChunkThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "BodyChunk" + thicknessDescObjEnd + bodyChunkDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                                      { description = enableDescStart + "BodyChunks." + bodyChunkDescEnd },
+                    EnableBodyChunksCheckbox = new OpCheckBox(EnableBodyChunks, 0f, 0f) { description = enableDescStart + "BodyChunks." + bodyChunkDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "BodyPart color:")                              { description = colorDescStart + "BodyPart" + colorDescEnd + bodyPartDescEnd },
+                    BodyPartColorPicker = new OpColorPicker(BodyPartColor, new(0f, 0f)) { description = colorDescStart + "BodyPart" + colorDescEnd + bodyPartDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Thickness (%):")                                        { description = thicknessDescStart + "BodyPart" + thicknessDescObjEnd + bodyPartDescEnd },
+                    BodyPartThicknessTextbox = new OpTextBox(BodyPartThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "BodyPart" + thicknessDescObjEnd + bodyPartDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                                    { description = enableDescStart + "BodyParts." + bodyPartDescEnd },
+                    EnableBodyPartsCheckbox = new OpCheckBox(EnableBodyParts, 0f, 0f) { description = enableDescStart + "BodyParts." + bodyPartDescEnd },
+                ],
             ],
             [
                 [
-                    new OpLabel(0f, 0f, "Enable BodyChunks?")                           { description = "Enables visualization of BodyChunks." + bodyChunkDescEnd },
-                    EnableBodyChunksCheckbox = new OpCheckBox(EnableBodyChunks, 0f, 0f) { description = "Enables visualization of BodyChunks." + bodyChunkDescEnd },
-                    new OpLabel(0f, 0f, "BodyChunk color:")                               { description = "Sets the color for BodyChunks visualizations." + bodyChunkDescEnd },
-                    BodyChunkColorPicker = new OpColorPicker(BodyChunkColor, new(0f, 0f)) { description = "Sets the color for BodyChunks visualizations." + bodyChunkDescEnd },
-                    new OpLabel(0f, 0f, "BodyChunk thickness:")                                { description = "Sets the thickness of BodyChunk visualizations; 0 is 0%, and 1 is 100%." + bodyChunkDescEnd },
-                    BodyChunkOpacityTextbox = new OpTextBox(BodyChunkOpacity, new(0f, 0f), 0f) { description = "Sets the thickness of BodyChunk visualizations; 0 is 0%, and 1 is 100%." + bodyChunkDescEnd },
+                    new OpLabel(0f, 0f, "Limb color:")                          { description = colorDescStart + "Limb" + colorDescEnd + limbDescEnd },
+                    LimbColorPicker = new OpColorPicker(LimbColor, new(0f, 0f)) { description = colorDescStart + "Limb" + colorDescEnd + limbDescEnd },
                 ],
                 [
-                    new OpLabel(0f, 0f, "Enable BodyParts?")                          { description = "Enables visualization of BodyParts." + bodyPartDescEnd },
-                    EnableBodyPartsCheckbox = new OpCheckBox(EnableBodyParts, 0f, 0f) { description = "Enables visualization of BodyParts." + bodyPartDescEnd },
-                    new OpLabel(0f, 0f, "BodyPart color:")                              { description = "Sets the color for BodyPart visualizations." + bodyPartDescEnd },
-                    BodyPartColorPicker = new OpColorPicker(BodyPartColor, new(0f, 0f)) { description = "Sets the color for BodyPart visualizations." + bodyPartDescEnd },
-                    new OpLabel(0f, 0f, "BodyPart thickness:")                               { description = "Sets the thickness of BodyPart visualizations; 0 is 0%, and 1 is 100%." + bodyPartDescEnd },
-                    BodyPartOpacityTextbox = new OpTextBox(BodyPartOpacity, new(0f, 0f), 0f) { description = "Sets the thickness of BodyPart visualizations; 0 is 0%, and 1 is 100%." + bodyPartDescEnd },
-                ],
-                [
-                    new OpLabel(0f, 0f, "Enable Limbs?")                      { description = "Enables visualization of Limbs." + limbDescEnd },
-                    EnableLimbsCheckbox = new OpCheckBox(EnableLimbs, 0f, 0f) { description = "Enables visualization of Limbs." + limbDescEnd },
-                    new OpLabel(0f, 0f, "Limb color:")                          { description = "Sets the color for Limb visualizations." + limbDescEnd },
-                    LimbColorPicker = new OpColorPicker(LimbColor, new(0f, 0f)) { description = "Sets the color for Limb visualizations." + limbDescEnd },
-                    new OpLabel(0f, 0f, "Limb thickness:")                           { description = "Sets the thickness of Limb visualizations; 0 is 0%, and 1 is 100%." + limbDescEnd },
-                    LimbOpacityTextbox = new OpTextBox(LimbOpacity, new(0f, 0f), 0f) { description = "Sets the thickness of Limb visualizations; 0 is 0%, and 1 is 100%." + limbDescEnd },
+                    new OpLabel(0f, 0f, "Thickness (%):")                                { description = thicknessDescStart + "Limb" + thicknessDescObjEnd + limbDescEnd },
+                    LimbThicknessTextbox = new OpTextBox(LimbThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "Limb" + thicknessDescObjEnd + limbDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                            { description = enableDescStart + "Limbs." + limbDescEnd },
+                    EnableLimbsCheckbox = new OpCheckBox(EnableLimbs, 0f, 0f) { description = enableDescStart + "Limbs." + limbDescEnd },
                 ],
             ],
-            //[
-            //    EnableTerrainCheckbox = new OpCheckBox(EnableTerrain, 0f, 0f) { description = "Enables terrain/geometry since it doesn't always line up with graphics. Looking at you Downpour." },
-            //    new OpLabel(0f, 0f, "Enable Terrain?") { description = EnableTerrainCheckbox.description },
-            //],
+            [[new OpLabel(0f, 0f, "Terrain settings:", true) { description = "Settings related to various forms of physical geometry." }]],
+            [
+                [
+                    new OpLabel(0f, 0f, "Tile color:")                          { description = colorDescStart + "Tile" + colorDescEnd + tileDescEnd },
+                    TileColorPicker = new OpColorPicker(TileColor, new(0f, 0f)) { description = colorDescStart + "Tile" + colorDescEnd + tileDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Thickness (px):")                               { description = thicknessDescStart + "Tile" + thicknessDescGeoEnd + tileDescEnd },
+                    TileThicknessTextbox = new OpTextBox(TileThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "Tile" + thicknessDescGeoEnd + tileDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                            { description = enableDescStart + "Tiles." + tileDescEnd },
+                    EnableTilesCheckbox = new OpCheckBox(EnableTiles, 0f, 0f) { description = enableDescStart + "Tiles." + tileDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Semisolid color:")                               { description = colorDescStart + "Semisolid" + colorDescEnd + semisolidDescEnd },
+                    SemisolidColorPicker = new OpColorPicker(SemisolidColor, new(0f, 0f)) { description = colorDescStart + "Semisolid" + colorDescEnd + semisolidDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Thickness (px):")                                         { description = thicknessDescStart + "Semisolid" + thicknessDescGeoEnd + semisolidDescEnd },
+                    SemisolidThicknessTextbox = new OpTextBox(SemisolidThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "Semisolid" + thicknessDescGeoEnd + semisolidDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                                      { description = enableDescStart + "Semisolids." + semisolidDescEnd },
+                    EnableSemisolidsCheckbox = new OpCheckBox(EnableSemisolids, 0f, 0f) { description = enableDescStart + "Semisolids." + semisolidDescEnd },
+                ],
+            ],
+            [
+                [
+                    new OpLabel(0f, 0f, "Pole color:")                          { description = colorDescStart + "Pole" + colorDescEnd + poleDescEnd },
+                    PoleColorPicker = new OpColorPicker(PoleColor, new(0f, 0f)) { description = colorDescStart + "Pole" + colorDescEnd + poleDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Thickness (px):")                               { description = thicknessDescStart + "Pole" + thicknessDescGeoEnd + poleDescEnd },
+                    PoleThicknessTextbox = new OpTextBox(PoleThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "Pole" + thicknessDescGeoEnd + poleDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                            { description = enableDescStart + "Poles." + poleDescEnd },
+                    EnablePolesCheckbox = new OpCheckBox(EnablePoles, 0f, 0f) { description = enableDescStart + "Poles." + poleDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "TerrainCurve color:")                                  { description = colorDescStart + "TerrainCurve" + colorDescEnd + terrainCurveDescEnd },
+                    TerrainCurveColorPicker = new OpColorPicker(TerrainCurveColor, new(0f, 0f)) { description = colorDescStart + "TerrainCurve" + colorDescEnd + terrainCurveDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Thickness (px):")                                               { description = thicknessDescStart + "TerrainCurve" + thicknessDescGeoEnd + terrainCurveDescEnd },
+                    TerrainCurveThicknessTextbox = new OpTextBox(TerrainCurveThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "TerrainCurve" + thicknessDescGeoEnd + terrainCurveDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                                            { description = enableDescStart + "TerrainCurves." + terrainCurveDescEnd },
+                    EnableTerrainCurvesCheckbox = new OpCheckBox(EnableTerrainCurves, 0f, 0f) { description = enableDescStart + "TerrainCurves." + terrainCurveDescEnd },
+                ],
+            ],
+            [
+                [
+                    new OpLabel(0f, 0f, "ShortcutPusher color:")                                    { description = colorDescStart + "ShortcutPusher" + colorDescEnd + poleDescEnd },
+                    ShortcutPusherColorPicker = new OpColorPicker(ShortcutPusherColor, new(0f, 0f)) { description = colorDescStart + "ShortcutPusher" + colorDescEnd + poleDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Thickness (px):")                                                   { description = thicknessDescStart + "ShortcutPusher" + thicknessDescGeoEnd + poleDescEnd },
+                    ShortcutPusherThicknessTextbox = new OpTextBox(ShortcutPusherThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "ShortcutPusher" + thicknessDescGeoEnd + poleDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                                                { description = enableDescStart + "ShortcutPushers." + poleDescEnd },
+                    EnableShortcutPushersCheckbox = new OpCheckBox(EnableShortcutPushers, 0f, 0f) { description = enableDescStart + "ShortcutPushers." + poleDescEnd },
+                ],
+            ],
         ];
         opTab.AddItems(BuildRemixElements(UnbuiltPlayerOptions));
+
+        EnableAllHoldButton.OnPressDone += EnableAll;
+        EnableObjHoldButton.OnPressDone += EnableObj;
+        EnableGeoHoldButton.OnPressDone += EnableGeo;
+        EnableNoneHoldButton.OnPressDone += EnableNone;
     }
     public override void Update()
     {
@@ -118,8 +338,10 @@ public class HitboxViewerOptions : OptionInterface
         float horizontalBuffer = 5f;
         float lineBreak = 10f;
         float opTextBoxWidth = 50f;
-        float opLabelWeirdLengthFixer = -25f;
-        Vector2 opHoldButtonSize = new(75f, 25f);
+        float opComboBoxWidth = 100f;
+        float opLabelWeirdLengthFixer = 0.9f; //Raise this if text is overlapping with the next horizontal element, lower it if it's too far. 
+        Vector2 opHoldButtonSize = new(75f, 25f); //Remix enforces a hard minimum of 24f, 24f for some reason.
+        Vector2 opKeybinderSize = new(100f, 30f); //Remix enforces a hard minimum of 30f, 30f for some reason.
 
         float currentHeight = 0f; //Normally we should start at our target height, but thanks to OpScrollBox we don't *know* what our target height is until AFTER generation.
         UIelement currentElement; //So, start at 0, work into the negatives, then just shove everything up when we're done. This is horrible but I don't see a better option.
@@ -142,7 +364,7 @@ public class HitboxViewerOptions : OptionInterface
                     currentElement = inputList[i][j][k];
                     if (currentElement is OpLabel)
                     {
-                        currentElement._size.x += opLabelWeirdLengthFixer;
+                        currentElement._size.x *= opLabelWeirdLengthFixer;
                     }
                     if (currentElement is OpTextBox)
                     {
@@ -150,10 +372,18 @@ public class HitboxViewerOptions : OptionInterface
                         (currentElement as OpTextBox).accept = OpTextBox.Accept.Float;
                         (currentElement as OpTextBox).maxLength = Mathf.FloorToInt((currentElement.size.x - 20f) / LabelTest.CharMean(bigText: false)); //Apparently Change() doesn't update this. Caused a ton of pain and confusion.
                     }
+                    else if (currentElement is OpComboBox)
+                    {
+                        currentElement._size.x = opComboBoxWidth;
+                    }
                     else if (currentElement is OpHoldButton)
                     {
                         currentElement._size = opHoldButtonSize;
                         (currentElement as OpHoldButton).OnPressDone += (UIfocusable) => { currentElement.PlaySound(SoundID.MENU_Continue_From_Sleep_Death_Screen); };
+                    }
+                    else if (currentElement is OpKeyBinder)
+                    {
+                        currentElement._size = opKeybinderSize;
                     }
                     currentElement.PosY += currentSubRowHeight;
                     currentSubRowHeight += currentElement.size.y + verticalBuffer + (currentElement is OpLabel && k > 0? lineBreak : 0f);

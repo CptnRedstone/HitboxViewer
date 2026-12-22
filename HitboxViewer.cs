@@ -52,11 +52,14 @@ public partial class HitboxViewer : BaseUnityPlugin
         {
             MachineConnector.SetRegisteredOI("CaptainRedstone.HitboxViewer", optionsInstance);
 
+            //Circle sprites
             On.BodyChunk.Update += BodyChunk_Update;
             On.BodyPart.Update += BodyPart_Update;
             On.GenericBodyPart.Update += GenericBodyPart_Update;
             On.Limb.Update += Limb_Update;
+            On.ShortcutHelper.Update += ShortcutHelper_Update;
 
+            //Camera nonsense
             On.RoomCamera.ClearAllSprites += RoomCamera_ClearAllSprites;
             On.RoomCamera.ctor += RoomCamera_ctor;
             On.RainWorldGame.Update += RainWorldGame_Update;
@@ -80,6 +83,7 @@ public partial class HitboxViewer : BaseUnityPlugin
             {
                 if (CircleVfxList[i].CircleVfx.bodyChunk is not null) { BodyChunkCwt.Remove(CircleVfxList[i].CircleVfx.bodyChunk); }
                 else if (CircleVfxList[i].CircleVfx.bodyPart is not null) { BodyPartCwt.Remove(CircleVfxList[i].CircleVfx.bodyPart); }
+                else if (CircleVfxList[i].CircleVfx.shortcutPusher is not null) { ShortcutPusherCwt.Remove(CircleVfxList[i].CircleVfx.shortcutPusher); }
                 else { LogWarning("Found a CircleVfx with no registered owner?! This is bad and should be impossible!"); }
                 CircleVfxList[i].CircleVfx.circleSprite.RemoveFromContainer();
                 CircleVfxList[i].CircleVfx = null;
@@ -136,6 +140,21 @@ public partial class HitboxViewer : BaseUnityPlugin
         }
         GetCircleVfx(self).CircleVfx.Update();
     }
+    private void ShortcutHelper_Update(On.ShortcutHelper.orig_Update orig, ShortcutHelper self, bool eu)
+    {
+        orig(self, eu);
+        if (!optionsInstance.EnableShortcutPushers.Value) { return; }
+        for (int i = 0; i < self.pushers.Count; i++)
+        {
+            if (!ShortcutPusherCwt.TryGetValue(self.pushers[i], out _))
+            {
+                SetCircleVfx(self.pushers[i], self);
+            }
+            GetCircleVfx(self.pushers[i]).CircleVfx.Update();
+        }
+    }
+
+
     private void RoomCamera_ClearAllSprites(On.RoomCamera.orig_ClearAllSprites orig, RoomCamera self)
     {
         orig(self);
@@ -157,9 +176,11 @@ public partial class HitboxViewer : BaseUnityPlugin
         }
     }
 
+
     public static List<CircleVfxWrapper> CircleVfxList = [];
     public static ConditionalWeakTable<BodyChunk, CircleVfxWrapper> BodyChunkCwt = new();
     public static ConditionalWeakTable<BodyPart, CircleVfxWrapper> BodyPartCwt = new();
+    public static ConditionalWeakTable<ShortcutHelper.ShortcutPusher, CircleVfxWrapper> ShortcutPusherCwt = new();
     public static class CameraContainer
     {
         public static FContainer container;
@@ -179,6 +200,11 @@ public partial class HitboxViewer : BaseUnityPlugin
         BodyPartCwt.GetOrCreateValue(self).CircleVfx = new CircleVfx(self, isLimb);
         CircleVfxList.Add(GetCircleVfx(self));
     }
+    public static void SetCircleVfx(ShortcutHelper.ShortcutPusher self, ShortcutHelper owner)
+    {
+        ShortcutPusherCwt.GetOrCreateValue(self).CircleVfx = new CircleVfx(self, owner);
+        CircleVfxList.Add(GetCircleVfx(self));
+    }
     public static CircleVfxWrapper GetCircleVfx(BodyChunk self)
     {
         BodyChunkCwt.TryGetValue(self, out var results);
@@ -189,16 +215,22 @@ public partial class HitboxViewer : BaseUnityPlugin
         BodyPartCwt.TryGetValue(self, out var results);
         return results;
     }
+    public static CircleVfxWrapper GetCircleVfx(ShortcutHelper.ShortcutPusher self)
+    {
+        ShortcutPusherCwt.TryGetValue(self, out var results);
+        return results;
+    }
     public class CircleVfx
     {
         public bool wasUpdated = true;
-        public PhysicalObject physicalObject;
+        public UpdatableAndDeletable updatableAndDeletable;
         public BodyChunk bodyChunk;
         public BodyPart bodyPart;
+        public ShortcutHelper.ShortcutPusher shortcutPusher;
         public FSprite circleSprite;
         public CircleVfx(BodyChunk self)
         {
-            physicalObject = self.owner;
+            updatableAndDeletable = self.owner;
             bodyChunk = self;
             float diameter = Math.Max(optionsInstance.MinCircleSpriteDiameter.Value, self.rad * 2f);
             circleSprite = new FSprite("Futile_White")
@@ -213,7 +245,7 @@ public partial class HitboxViewer : BaseUnityPlugin
         }
         public CircleVfx(BodyPart self, bool isLimb = false)
         {
-            physicalObject = self.owner.owner;
+            updatableAndDeletable = self.owner.owner;
             bodyPart = self;
             float diameter = Math.Max(optionsInstance.MinCircleSpriteDiameter.Value, self.rad * 2f);
             circleSprite = new FSprite("Futile_White")
@@ -227,10 +259,25 @@ public partial class HitboxViewer : BaseUnityPlugin
             };
             CameraContainer.container.AddChild(circleSprite);
         }
+        public CircleVfx(ShortcutHelper.ShortcutPusher self, ShortcutHelper owner)
+        {
+            updatableAndDeletable = owner;
+            shortcutPusher = self;
+            float diameter = Math.Max(optionsInstance.MinCircleSpriteDiameter.Value, 20f); //Confession; I have no idea why this is 20f. Maybe I'm misreading it but the condition should be 40f? But 40f is definitely misaligned.
+            circleSprite = new FSprite("Futile_White")
+            {
+                width = diameter,
+                height = diameter,
+                color = optionsInstance.ShortcutPusherColor.Value,
+                alpha = Math.Min(optionsInstance.ShortcutPusherThickness.Value / 100f, (optionsInstance.MaxCircleSpriteThickness.Value * 2) / diameter),
+                shader = CameraContainer.camera.game.rainWorld.Shaders["VectorCircle"]
+            };
+            CameraContainer.container.AddChild(circleSprite);
+        }
         public void Update()
         {
             wasUpdated = true;
-            circleSprite.isVisible = optionsInstance.EnableAllHitboxes.Value && !physicalObject.slatedForDeletetion && physicalObject.room == CameraContainer.camera.room;
+            circleSprite.isVisible = optionsInstance.EnableAllHitboxes.Value && !updatableAndDeletable.slatedForDeletetion && updatableAndDeletable.room == CameraContainer.camera.room;
             if (bodyChunk is not null)
             {
                 circleSprite.SetPosition(bodyChunk.pos - CameraContainer.camera.pos);
@@ -238,6 +285,10 @@ public partial class HitboxViewer : BaseUnityPlugin
             else if (bodyPart is not null)
             {
                 circleSprite.SetPosition(bodyPart.pos - CameraContainer.camera.pos);
+            }
+            else if (shortcutPusher is not null)
+            {
+                circleSprite.SetPosition(shortcutPusher.pushPos - CameraContainer.camera.pos);
             }
         }
     }

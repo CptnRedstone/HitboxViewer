@@ -87,8 +87,8 @@ public class HitboxViewerOptions : OptionInterface
 
     public HitboxViewerOptions()
     {
-        const bool defaultEnableCircles = true;
-        const bool defaultEnableLines = true;
+        const bool defaultEnableObjects = true;
+        const bool defaultEnableGeometry = true;
         const float defaultCircleThickness = 25f;
         const float defaultLineThickness = 1f;
 
@@ -101,29 +101,29 @@ public class HitboxViewerOptions : OptionInterface
 
         BodyChunkColor = config.Bind("BodyChunkColor", new Color(1f, 0f, 1f));
         BodyChunkThickness = config.Bind("BodyChunkThickness", defaultCircleThickness);
-        EnableBodyChunks = config.Bind("EnableBodyChunks", defaultEnableCircles);
+        EnableBodyChunks = config.Bind("EnableBodyChunks", defaultEnableObjects);
         BodyPartColor = config.Bind("BodyPartColor", new Color(0f, 1f, 1f));
         BodyPartThickness = config.Bind("BodyPartThickness", defaultCircleThickness);
-        EnableBodyParts = config.Bind("EnableBodyParts", defaultEnableCircles);
+        EnableBodyParts = config.Bind("EnableBodyParts", defaultEnableObjects);
         LimbColor = config.Bind("LimbColor", new Color(0f, 1f, 0f));
         LimbThickness = config.Bind("LimbThickness", defaultCircleThickness);
-        EnableLimbs = config.Bind("EnableLimbs", defaultEnableCircles);
+        EnableLimbs = config.Bind("EnableLimbs", defaultEnableObjects);
 
         TileColor = config.Bind("TileColor", new Color(1f, 0f, 1f));
         TileThickness = config.Bind("TileThickness", defaultLineThickness);
-        EnableTiles = config.Bind("EnableTiles", defaultEnableLines);
+        EnableTiles = config.Bind("EnableTiles", defaultEnableGeometry);
         SemisolidColor = config.Bind("SemisolidColor", new Color(0f, 0f, 1f));
         SemisolidThickness = config.Bind("SemisolidThickness", defaultLineThickness);
-        EnableSemisolids = config.Bind("EnableSemisolids", defaultEnableLines);
+        EnableSemisolids = config.Bind("EnableSemisolids", defaultEnableGeometry);
         PoleColor = config.Bind("PoleColor", new Color(0f, 1f, 0f));
         PoleThickness = config.Bind("PoleThickness", defaultLineThickness);
-        EnablePoles = config.Bind("EnablePoles", defaultEnableLines);
+        EnablePoles = config.Bind("EnablePoles", defaultEnableGeometry);
         TerrainCurveColor = config.Bind("TerrainCurveColor", new Color(1f, 0f, 0f));
         TerrainCurveThickness = config.Bind("TerrainCurveThickness", defaultLineThickness);
-        EnableTerrainCurves = config.Bind("EnableTerrainCurves", defaultEnableLines);
+        EnableTerrainCurves = config.Bind("EnableTerrainCurves", defaultEnableGeometry);
         ShortcutPusherColor = config.Bind("ShortcutPusherColor", new Color(1f, 1f, 0f));
-        ShortcutPusherThickness = config.Bind("ShortcutPusherThickness", defaultLineThickness);
-        EnableShortcutPushers = config.Bind("EnableShortcutPushers", defaultEnableLines);
+        ShortcutPusherThickness = config.Bind("ShortcutPusherThickness", defaultCircleThickness);
+        EnableShortcutPushers = config.Bind("EnableShortcutPushers", defaultEnableGeometry);
     }
 
     public void EnableAll(UIfocusable trigger)
@@ -192,6 +192,7 @@ public class HitboxViewerOptions : OptionInterface
         string semisolidDescEnd = "\nSemisolids are grid-mounted platforms that you can stand on, or fall through by holding down.";
         string poleDescEnd = "\nIf you've made it this far, I get the feeling you already know exactly what a pole is.";
         string terrainCurveDescEnd = "\n\"TerrainCurves\" are smooth, NON-grid-mounted slopes used for Watcher's sand, snow, and dust.";
+        string shortcutPusherDescEnd = "\n\"ShortcutPushers\" are what prevent you from entering creature dens, or locked room exits.";
         List <List<List<UIelement>>> UnbuiltPlayerOptions =
         [
             [
@@ -302,14 +303,14 @@ public class HitboxViewerOptions : OptionInterface
             ],
             [
                 [
-                    new OpLabel(0f, 0f, "ShortcutPusher color:")                                    { description = colorDescStart + "ShortcutPusher" + colorDescEnd + poleDescEnd },
-                    ShortcutPusherColorPicker = new OpColorPicker(ShortcutPusherColor, new(0f, 0f)) { description = colorDescStart + "ShortcutPusher" + colorDescEnd + poleDescEnd },
+                    new OpLabel(0f, 0f, "ShortcutPusher color:")                                    { description = colorDescStart + "ShortcutPusher" + colorDescEnd + shortcutPusherDescEnd },
+                    ShortcutPusherColorPicker = new OpColorPicker(ShortcutPusherColor, new(0f, 0f)) { description = colorDescStart + "ShortcutPusher" + colorDescEnd + shortcutPusherDescEnd },
                 ],
                 [
-                    new OpLabel(0f, 0f, "Thickness (px):")                                                   { description = thicknessDescStart + "ShortcutPusher" + thicknessDescGeoEnd + poleDescEnd },
-                    ShortcutPusherThicknessTextbox = new OpTextBox(ShortcutPusherThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "ShortcutPusher" + thicknessDescGeoEnd + poleDescEnd },
-                    new OpLabel(0f, 0f, "Enable?")                                                { description = enableDescStart + "ShortcutPushers." + poleDescEnd },
-                    EnableShortcutPushersCheckbox = new OpCheckBox(EnableShortcutPushers, 0f, 0f) { description = enableDescStart + "ShortcutPushers." + poleDescEnd },
+                    new OpLabel(0f, 0f, "Thickness (%):")                                                    { description = thicknessDescStart + "ShortcutPusher" + thicknessDescObjEnd + shortcutPusherDescEnd },
+                    ShortcutPusherThicknessTextbox = new OpTextBox(ShortcutPusherThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "ShortcutPusher" + thicknessDescObjEnd + shortcutPusherDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                                                { description = enableDescStart + "ShortcutPushers." + shortcutPusherDescEnd },
+                    EnableShortcutPushersCheckbox = new OpCheckBox(EnableShortcutPushers, 0f, 0f) { description = enableDescStart + "ShortcutPushers." + shortcutPusherDescEnd },
                 ],
             ],
         ];

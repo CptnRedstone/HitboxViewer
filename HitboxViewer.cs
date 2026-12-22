@@ -59,6 +59,9 @@ public partial class HitboxViewer : BaseUnityPlugin
             On.Limb.Update += Limb_Update;
             On.ShortcutHelper.Update += ShortcutHelper_Update;
 
+            //Line sprites
+
+
             //Camera nonsense
             On.RoomCamera.ClearAllSprites += RoomCamera_ClearAllSprites;
             On.RoomCamera.ctor += RoomCamera_ctor;

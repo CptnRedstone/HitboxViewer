@@ -14,8 +14,9 @@ public class HitboxViewerOptions : OptionInterface
     public readonly Configurable<string> LineSpriteType;
     public readonly List<ListItem> LineSpriteTypes =
     [
-        new("Wireframe", 0),
-        new("Solid", 1),
+        new("Edges", 0),
+        new("Wireframe", 1),
+        new("Solid", 2),
     ];
     public readonly Configurable<float> LineSpriteOpacity;
 
@@ -218,7 +219,7 @@ public class HitboxViewerOptions : OptionInterface
             [
                 [LineSpriteOpacityTextbox = new OpTextBox(LineSpriteOpacity, new(0f, 0f), 0f) { description = "Sets the transparency for line-based hitboxes, measured in percent. Not supported for circular hitboxes, sorry." }],
                 [new OpLabel(0f, 0f, "Line sprite opacity (%)") { description = LineSpriteOpacityTextbox.description }],
-                [LineSpriteTypeCombobox = new OpComboBox(LineSpriteType, new(0f, 0f), 100f, LineSpriteTypes) { description = "Sets the type of line-based hitbox visualization. Despite Remix's best efforts." }],
+                [LineSpriteTypeCombobox = new OpComboBox(LineSpriteType, new(0f, 0f), 100f, LineSpriteTypes) { description = "Sets the stylization of polygon-based hitbox visualization. Despite Remix's best efforts." }],
                 [new OpLabel(0f, 0f, "Line sprite visualization type") { description = LineSpriteTypeCombobox.description }],
             ],
             [[new OpLabel(0f, 0f, "Object settings:", true) { description = "Settings related to creature and other object hitboxes." }]],

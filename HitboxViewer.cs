@@ -18,8 +18,14 @@ namespace HitboxViewer;
 [BepInPlugin("CaptainRedstone.HitboxViewer", "HitboxViewer", "1.0.0")]
 /*TODO
  - Terrain
+   - Geo
+   - Poles
+   - Semisolids
+   - Background walls
  - TerrainCurves
- - Shortcutpushers?
+ - Ropes?
+
+- Put things in their own cs files, uhg
 */
 
 public partial class HitboxViewer : BaseUnityPlugin

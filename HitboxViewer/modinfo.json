@@ -3,7 +3,7 @@
     "name": "Hitbox Viewer",
     "version": "1.0.0",
     "authors": "Captain Redstone",
-    "description": "Lets you see exact hitboxes of BodyChunks, BodyParts, and terrain.",
+    "description": "Lets you see exact hitboxes of BodyChunks, BodyParts, terrain, and more.",
     "tags": [ "Tools" ],
     "checksum_override_version": true
 }

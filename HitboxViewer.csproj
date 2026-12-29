@@ -11,4 +11,8 @@
   <Target Name="PreBuild" BeforeTargets="PreBuildEvent">
     <Exec Command="taskkill /f /fi &quot;imagename eq RainWorld.exe&quot;" />
   </Target>
+	
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+	<Exec Command="copy /Y &quot;$(TargetPath)&quot; &quot;$(SolutionDir)/HitboxViewer/plugins" />
+  </Target>
 </Project>

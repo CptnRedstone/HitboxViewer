@@ -91,13 +91,13 @@ public class HitboxViewerOptions : OptionInterface
         const bool defaultEnableObjects = true;
         const bool defaultEnableGeometry = true;
         const float defaultCircleThickness = 25f;
-        const float defaultLineThickness = 1f;
+        const float defaultLineThickness = 2f;
 
-        AllHitboxesKeybind = config.Bind("HitboxesKeybind", KeyCode.None);
+        AllHitboxesKeybind = config.Bind("HitboxesKeybind", KeyCode.RightAlt);
         EnableAllHitboxes = config.Bind("EnableHitboxes", true);
         MinCircleSpriteDiameter = config.Bind("MinCircleSpriteDiameter", 3f);
         MaxCircleSpriteThickness = config.Bind("MaxCircleSpriteThickness", 3f);
-        LineSpriteType = config.Bind("LineSpriteType", "Wireframe");
+        LineSpriteType = config.Bind("LineSpriteType", "Edges");
         LineSpriteOpacity = config.Bind("LineSpriteOpacity", 100f);
 
         BodyChunkColor = config.Bind("BodyChunkColor", new Color(1f, 0f, 1f));
@@ -113,7 +113,7 @@ public class HitboxViewerOptions : OptionInterface
         TileColor = config.Bind("TileColor", new Color(1f, 0f, 1f));
         TileThickness = config.Bind("TileThickness", defaultLineThickness);
         EnableTiles = config.Bind("EnableTiles", defaultEnableGeometry);
-        SemisolidColor = config.Bind("SemisolidColor", new Color(0f, 0f, 1f));
+        SemisolidColor = config.Bind("SemisolidColor", new Color(0f, 1f, 1f));
         SemisolidThickness = config.Bind("SemisolidThickness", defaultLineThickness);
         EnableSemisolids = config.Bind("EnableSemisolids", defaultEnableGeometry);
         PoleColor = config.Bind("PoleColor", new Color(0f, 1f, 0f));
@@ -220,7 +220,7 @@ public class HitboxViewerOptions : OptionInterface
                 [LineSpriteOpacityTextbox = new OpTextBox(LineSpriteOpacity, new(0f, 0f), 0f) { description = "Sets the transparency for line-based hitboxes, measured in percent. Not supported for circular hitboxes, sorry." }],
                 [new OpLabel(0f, 0f, "Line sprite opacity (%)") { description = LineSpriteOpacityTextbox.description }],
                 [LineSpriteTypeCombobox = new OpComboBox(LineSpriteType, new(0f, 0f), 100f, LineSpriteTypes) { description = "Sets the stylization of polygon-based hitbox visualization. Despite Remix's best efforts." }],
-                [new OpLabel(0f, 0f, "Line sprite visualization type") { description = LineSpriteTypeCombobox.description }],
+                [new OpLabel(0f, 0f, "Line sprite visualization style") { description = LineSpriteTypeCombobox.description }],
             ],
             [[new OpLabel(0f, 0f, "Object settings:", true) { description = "Settings related to creature and other object hitboxes." }]],
             [

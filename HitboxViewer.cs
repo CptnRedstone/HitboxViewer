@@ -57,11 +57,11 @@ public partial class HitboxViewer : BaseUnityPlugin
         modInstance = this;
         On.RainWorld.OnModsInit += On_RainWorld_OnModsInit;
     }
-    private bool IsInit;
+    private bool AlreadyInit;
     private void On_RainWorld_OnModsInit(On.RainWorld.orig_OnModsInit orig, RainWorld self)
     {
         orig(self);
-        if (IsInit) return;
+        if (AlreadyInit) return;
         try
         {
             MachineConnector.SetRegisteredOI("CaptainRedstone.HitboxViewer", optionsInstance);
@@ -73,7 +73,7 @@ public partial class HitboxViewer : BaseUnityPlugin
             circleSpritesInstance.InitCircleSprites();
             tileSpritesInstance.InitTileSprites();
 
-            IsInit = true;
+            AlreadyInit = true;
         }
         catch (Exception ex) { LogFatal(ex); }
     }

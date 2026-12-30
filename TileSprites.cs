@@ -39,6 +39,15 @@ public class TileSprites
     private void AbstractRoom_RealizeRoom(On.AbstractRoom.orig_RealizeRoom orig, AbstractRoom self, World world, RainWorldGame game)
     {
         orig(self, world, game);
+        if (optionsInstance.EnableSemisolids.Value)
+        {
+            DrawHorizontal(
+                self,
+                Room.Tile.TerrainType.Floor, //"Floor" has to be the single worst description for a semisolid that skirts being straight-up incorrect.
+                optionsInstance.SemisolidColor.Value,
+                optionsInstance.LineSpriteType.Value == "Solid" ? (HitboxViewerConstants.pixelsPerTile / 2f) : optionsInstance.SemisolidThickness.Value,
+                1.0f);
+        }
         if (optionsInstance.EnableSemisolids.Value) { DrawSemisolids(self); }
         if (optionsInstance.EnablePoles.Value) { DrawPoles(self); }
     }
@@ -68,6 +77,79 @@ public class TileSprites
         }
     }
 
+    public void DrawHorizontal(AbstractRoom self, Room.Tile.TerrainType terrainType, Color color, float thickness, float subtileHeight)
+    {
+        List<LineSprite> spriteList = [];
+        for (int j = 0; j < self.realizedRoom.TileHeight; j++)
+        {
+            bool previousTileHadResult = false;
+            for (int i = 0; i < self.realizedRoom.TileWidth; i++)
+            {
+                if (self.realizedRoom.Tiles[i, j].Terrain == terrainType)
+                {
+                    if (previousTileHadResult)
+                    {
+                        spriteList.Last().lineSprite.width += HitboxViewerConstants.pixelsPerTile;
+                        spriteList.Last().position.x += (HitboxViewerConstants.pixelsPerTile / 2f);
+                    }
+                    else
+                    {
+                        spriteList.Add(new(
+                        new("pixel")
+                        {
+                            width = HitboxViewerConstants.pixelsPerTile,
+                            height = thickness,
+                            color = color,
+                            alpha = optionsInstance.LineSpriteOpacity.Value,
+                        },
+                        self.realizedRoom,
+                        new((i * HitboxViewerConstants.pixelsPerTile) + (HitboxViewerConstants.pixelsPerTile / 2f),
+                            (j * HitboxViewerConstants.pixelsPerTile) + Mathf.Lerp(thickness / 2f, HitboxViewerConstants.pixelsPerTile - (thickness / 2f), subtileHeight))));
+                    }
+                    previousTileHadResult = true;
+                }
+                else { previousTileHadResult = false; }
+            }
+        }
+        LineSpriteList.AddRange(spriteList);
+    }
+
+    public void DrawVertical(AbstractRoom self, Room.Tile.TerrainType terrainType, Color color, float thickness, float subtileHeight)
+    {
+        List<LineSprite> spriteList = [];
+        for (int j = 0; j < self.realizedRoom.TileHeight; j++)
+        {
+            bool previousTileHadResult = false;
+            for (int i = 0; i < self.realizedRoom.TileWidth; i++)
+            {
+                if (self.realizedRoom.Tiles[i, j].Terrain == terrainType)
+                {
+                    if (previousTileHadResult)
+                    {
+                        spriteList.Last().lineSprite.width += HitboxViewerConstants.pixelsPerTile;
+                        spriteList.Last().position.x += (HitboxViewerConstants.pixelsPerTile / 2f);
+                    }
+                    else
+                    {
+                        spriteList.Add(new(
+                        new("pixel")
+                        {
+                            width = HitboxViewerConstants.pixelsPerTile,
+                            height = thickness,
+                            color = color,
+                            alpha = optionsInstance.LineSpriteOpacity.Value,
+                        },
+                        self.realizedRoom,
+                        new((i * HitboxViewerConstants.pixelsPerTile) + (HitboxViewerConstants.pixelsPerTile / 2f),
+                            (j * HitboxViewerConstants.pixelsPerTile) + Mathf.Lerp(thickness / 2f, HitboxViewerConstants.pixelsPerTile - (thickness / 2f), subtileHeight))));
+                    }
+                    previousTileHadResult = true;
+                }
+                else { previousTileHadResult = false; }
+            }
+        }
+        LineSpriteList.AddRange(spriteList);
+    }
     public void DrawSemisolids(AbstractRoom self)
     {
         float thickness = optionsInstance.LineSpriteType.Value == "Solid" ? (HitboxViewerConstants.pixelsPerTile / 2f) : optionsInstance.SemisolidThickness.Value;
@@ -104,7 +186,6 @@ public class TileSprites
         }
         LineSpriteList.AddRange(spriteList);
     }
-
     public void DrawPoles(AbstractRoom self)
     {
         float thickness = optionsInstance.LineSpriteType.Value == "Solid" ? (HitboxViewerConstants.pixelsPerTile / 4f) : optionsInstance.PoleThickness.Value;

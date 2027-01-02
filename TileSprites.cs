@@ -115,7 +115,7 @@ public class TileSprites
             if (room.realizedRoom.Tiles[safeCheckPos.x, safeCheckPos.y].Terrain is Room.Tile.TerrainType.Slope)
             {
                 Room.SlopeDirection slopeType = room.realizedRoom.IdentifySlope(safeCheckPos);
-                      if (slopeType == Room.SlopeDirection.UpLeft  ) { return checkDir == Vector2Int.up   || checkDir == Vector2Int.left ; }
+                     if (slopeType == Room.SlopeDirection.UpLeft   ) { return checkDir == Vector2Int.up   || checkDir == Vector2Int.left ; }
                 else if (slopeType == Room.SlopeDirection.UpRight  ) { return checkDir == Vector2Int.up   || checkDir == Vector2Int.right; }
                 else if (slopeType == Room.SlopeDirection.DownLeft ) { return checkDir == Vector2Int.down || checkDir == Vector2Int.left ; }
                 else if (slopeType == Room.SlopeDirection.DownRight) { return checkDir == Vector2Int.down || checkDir == Vector2Int.right; }

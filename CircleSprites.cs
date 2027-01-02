@@ -89,11 +89,12 @@ public class CircleSprites
         if (!optionsInstance.EnableShortcutPushers.Value) { return; }
         for (int i = 0; i < self.pushers.Count; i++)
         {
-            if (!ShortcutPusherCwt.TryGetValue(self.pushers[i], out _))
+            ShortcutHelper.ShortcutPusher currentPusher = self.pushers[i];
+            if (!ShortcutPusherCwt.TryGetValue(currentPusher, out _))
             {
-                SetCircleVfx(self.pushers[i], self);
+                SetCircleVfx(currentPusher, self);
             }
-            GetCircleVfx(self.pushers[i]).CircleVfx.Update();
+            GetCircleVfx(currentPusher).CircleVfx.Update();
         }
     }
 

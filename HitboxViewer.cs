@@ -18,6 +18,8 @@ namespace HitboxViewer;
  - Terrain
    - Geo
    - Background walls
+   - Spear poles
+ - Extension at world edge
  - TerrainCurves
  - Ropes
  - Shortcuts not correct?
@@ -30,7 +32,6 @@ public partial class HitboxViewer : BaseUnityPlugin
     public static HitboxViewerOptions optionsInstance;
     public static CircleSprites circleSpritesInstance;
     public static TileSprites tileSpritesInstance;
-    public static bool IsMeadowEnabled;
     public static class HitboxViewerConstants
     {
         public static float pixelsPerTile = 20f;

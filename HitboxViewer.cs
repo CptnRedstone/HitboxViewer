@@ -24,7 +24,7 @@ namespace HitboxViewer;
  - Ropes
  - Shortcuts not correct?
  - What's a SuperSlope?! CurvedSlope?!
- - Line sprite list is leaking...
+ - Line sprite list is leaking... Hook room.initiatesprites and use the leaser?
 */
 
 public partial class HitboxViewer : BaseUnityPlugin

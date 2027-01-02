@@ -39,6 +39,18 @@ public class TileSprites
     {
         orig(self, world, game);
         bool[,] tileMap;
+        if (optionsInstance.EnableBackgroundWalls.Value)
+        {
+            float thickness = optionsInstance.LineSpriteType.Value == "Solid" ? HitboxViewerConstants.pixelsPerTile : optionsInstance.SemisolidThickness.Value;
+            tileMap = FindTargetTiles(self, "wallbehind", Room.Tile.TerrainType.Air, Vector2Int.up);
+            DrawTileLines(self, tileMap, optionsInstance.BackgroundWallColor.Value, thickness, 1f, false);
+            tileMap = FindTargetTiles(self, "wallbehind", Room.Tile.TerrainType.Air, Vector2Int.down);
+            DrawTileLines(self, tileMap, optionsInstance.BackgroundWallColor.Value, thickness, 0f, false);
+            tileMap = FindTargetTiles(self, "wallbehind", Room.Tile.TerrainType.Air, Vector2Int.left);
+            DrawTileLines(self, tileMap, optionsInstance.BackgroundWallColor.Value, thickness, 0f, true);
+            tileMap = FindTargetTiles(self, "wallbehind", Room.Tile.TerrainType.Air, Vector2Int.right);
+            DrawTileLines(self, tileMap, optionsInstance.BackgroundWallColor.Value, thickness, 1f, true);
+        }
         if (optionsInstance.EnableSemisolids.Value)
         {
             float thickness = optionsInstance.LineSpriteType.Value == "Solid" ? (HitboxViewerConstants.pixelsPerTile / 2f) : optionsInstance.SemisolidThickness.Value;
@@ -92,8 +104,12 @@ public class TileSprites
         }
     }
 
-    public bool[,] FindTargetTiles(AbstractRoom room, string fieldName, Room.Tile.TerrainType terrainType, Vector2Int onlyIfNotSolidAt)
+    public bool[,] FindTargetTiles(AbstractRoom room, string fieldName, Room.Tile.TerrainType terrainType, Vector2Int checkAgainstDirection)
     {
+        static Vector2Int SafeCheckPos(AbstractRoom room, Vector2Int basePos, Vector2Int addedPos)
+        {
+            return new(Mathf.Clamp(basePos.x + addedPos.x, 0, room.realizedRoom.TileWidth - 1), Mathf.Clamp(basePos.y + addedPos.y, 0, room.realizedRoom.TileHeight - 1));
+        }
         static bool CheckTileDataAtPos(AbstractRoom room, string fieldName, Room.Tile.TerrainType terrainType, Vector2Int pos, bool usingField)
         {
             if (usingField)
@@ -107,7 +123,7 @@ public class TileSprites
         }
         static bool CheckForAirGap(AbstractRoom room, Vector2Int sourcePos, Vector2Int checkDir)
         {
-            Vector2Int safeCheckPos = new(Mathf.Clamp(sourcePos.x + checkDir.x, 0, room.realizedRoom.TileWidth - 1), Mathf.Clamp(sourcePos.y + checkDir.y, 0, room.realizedRoom.TileHeight - 1));
+            Vector2Int safeCheckPos = SafeCheckPos(room, sourcePos, checkDir);
             if (room.realizedRoom.Tiles[safeCheckPos.x, safeCheckPos.y].Terrain is Room.Tile.TerrainType.Slope)
             {
                 Room.SlopeDirection slopeType = room.realizedRoom.IdentifySlope(safeCheckPos.x, safeCheckPos.y); //Do NOT implicitly cast Vector2Int into the Vector2 overload. Worst mistake of my life.
@@ -117,7 +133,7 @@ public class TileSprites
                 else if (slopeType == Room.SlopeDirection.DownRight) { return !(checkDir == Vector2Int.down || checkDir == Vector2Int.right); }
                 else
                 {
-                    LogWarning("Slope at position " + safeCheckPos + " is broken! Assuming all faces are solid.");
+                    LogWarning("Slope at position " + safeCheckPos + " is seemingly broken! Assuming all faces are solid.");
                     return false;
                 }
             }
@@ -129,7 +145,7 @@ public class TileSprites
 
         bool[,] output = new bool[room.realizedRoom.TileWidth, room.realizedRoom.TileHeight];
         bool usingField = fieldName is not null && fieldName != "";
-        bool checkingForAir = onlyIfNotSolidAt != Vector2Int.zero && optionsInstance.LineSpriteType.Value == "Edges";
+        bool checkingForAir = checkAgainstDirection != Vector2Int.zero && optionsInstance.LineSpriteType.Value == "Edges";
         for (int i = 0; i < room.realizedRoom.TileWidth; i++)
         {
             for (int j = 0; j < room.realizedRoom.TileHeight; j++)
@@ -137,13 +153,24 @@ public class TileSprites
                 output[i, j] = CheckTileDataAtPos(room, fieldName, terrainType, new(i, j), usingField);
             }
         }
-        if (checkingForAir)
+        if (fieldName == "wallbehind")
         {
             for (int i = 0; i < room.realizedRoom.TileWidth; i++)
             {
                 for (int j = 0; j < room.realizedRoom.TileHeight; j++)
                 {
-                    output[i, j] &= CheckForAirGap(room, new(i, j), onlyIfNotSolidAt);
+                    Vector2Int safeCheckPos = SafeCheckPos(room, new(i, j), checkAgainstDirection);
+                    output[i, j] &= !CheckTileDataAtPos(room, fieldName, terrainType, safeCheckPos, usingField);
+                }
+            }
+        }
+        else if (checkingForAir)
+        {
+            for (int i = 0; i < room.realizedRoom.TileWidth; i++)
+            {
+                for (int j = 0; j < room.realizedRoom.TileHeight; j++)
+                {
+                    output[i, j] &= CheckForAirGap(room, new(i, j), checkAgainstDirection);
                 }
             }
         }

@@ -33,6 +33,9 @@ public class HitboxViewerOptions : OptionInterface
     public readonly Configurable<Color> TileColor;
     public readonly Configurable<float> TileThickness;
     public readonly Configurable<bool> EnableTiles;
+    public readonly Configurable<Color> BackgroundWallColor;
+    public readonly Configurable<float> BackgroundWallThickness;
+    public readonly Configurable<bool> EnableBackgroundWalls;
     public readonly Configurable<Color> SemisolidColor;
     public readonly Configurable<float> SemisolidThickness;
     public readonly Configurable<bool> EnableSemisolids;
@@ -72,6 +75,9 @@ public class HitboxViewerOptions : OptionInterface
     public OpColorPicker TileColorPicker;
     public OpTextBox TileThicknessTextbox;
     public OpCheckBox EnableTilesCheckbox;
+    public OpColorPicker BackgroundWallColorPicker;
+    public OpTextBox BackgroundWallThicknessTextbox;
+    public OpCheckBox EnableBackgroundWallsCheckbox;
     public OpColorPicker SemisolidColorPicker;
     public OpTextBox SemisolidThicknessTextbox;
     public OpCheckBox EnableSemisolidsCheckbox;
@@ -113,6 +119,9 @@ public class HitboxViewerOptions : OptionInterface
         TileColor = config.Bind("TileColor", new Color(1f, 0f, 1f));
         TileThickness = config.Bind("TileThickness", defaultLineThickness);
         EnableTiles = config.Bind("EnableTiles", defaultEnableGeometry);
+        BackgroundWallColor = config.Bind("BackgroundWallColor", new Color(0f, 0f, 1f));
+        BackgroundWallThickness = config.Bind("BackgroundWallThickness", defaultLineThickness);
+        EnableBackgroundWalls = config.Bind("EnableBackgroundWalls", defaultEnableGeometry);
         SemisolidColor = config.Bind("SemisolidColor", new Color(0f, 1f, 1f));
         SemisolidThickness = config.Bind("SemisolidThickness", defaultLineThickness);
         EnableSemisolids = config.Bind("EnableSemisolids", defaultEnableGeometry);
@@ -134,6 +143,7 @@ public class HitboxViewerOptions : OptionInterface
         EnableLimbsCheckbox.value = "true";
 
         EnableTilesCheckbox.value = "true";
+        EnableBackgroundWallsCheckbox.value = "true";
         EnableSemisolidsCheckbox.value = "true";
         EnablePolesCheckbox.value = "true";
         EnableTerrainCurvesCheckbox.value = "true";
@@ -146,6 +156,7 @@ public class HitboxViewerOptions : OptionInterface
         EnableLimbsCheckbox.value = "true";
 
         EnableTilesCheckbox.value = "false";
+        EnableBackgroundWallsCheckbox.value = "false";
         EnableSemisolidsCheckbox.value = "false";
         EnablePolesCheckbox.value = "false";
         EnableTerrainCurvesCheckbox.value = "false";
@@ -158,6 +169,7 @@ public class HitboxViewerOptions : OptionInterface
         EnableLimbsCheckbox.value = "false";
 
         EnableTilesCheckbox.value = "true";
+        EnableBackgroundWallsCheckbox.value = "true";
         EnableSemisolidsCheckbox.value = "true";
         EnablePolesCheckbox.value = "true";
         EnableTerrainCurvesCheckbox.value = "true";
@@ -170,6 +182,7 @@ public class HitboxViewerOptions : OptionInterface
         EnableLimbsCheckbox.value = "false";
 
         EnableTilesCheckbox.value = "false";
+        EnableBackgroundWallsCheckbox.value = "false";
         EnableSemisolidsCheckbox.value = "false";
         EnablePolesCheckbox.value = "false";
         EnableTerrainCurvesCheckbox.value = "false";
@@ -190,6 +203,7 @@ public class HitboxViewerOptions : OptionInterface
         string bodyPartDescEnd = "\nBodyParts are like BodyChunks except they don't collide with anything other than terrain; they're mostly used for decoration.";
         string limbDescEnd = "\nLimbs are a subset of BodyParts used for seeking out a position, such as gripping terrain or other objects.";
         string tileDescEnd = "\n\"Tile\" here refers specifically to grid-mounted, solid 1x1 blocks, and all four slope variants.";
+        string backgroundWallDescEnd = "\nBackground walls determine where certain creatures (such as blue lizards) can and can't walk. No, they can't just fly.";
         string semisolidDescEnd = "\nSemisolids are grid-mounted platforms that you can stand on, or fall through by holding down.";
         string poleDescEnd = "\nIf you've made it this far, I get the feeling you already know exactly what a pole is.";
         string terrainCurveDescEnd = "\n\"TerrainCurves\" are smooth, NON-grid-mounted slopes used for Watcher's sand, snow, and dust.";
@@ -270,6 +284,18 @@ public class HitboxViewerOptions : OptionInterface
                     EnableTilesCheckbox = new OpCheckBox(EnableTiles, 0f, 0f) { description = enableDescStart + "Tiles." + tileDescEnd },
                 ],
                 [
+                    new OpLabel(0f, 0f, "Background wall color:")                                    { description = colorDescStart + "Background wall" + colorDescEnd + backgroundWallDescEnd },
+                    BackgroundWallColorPicker = new OpColorPicker(BackgroundWallColor, new(0f, 0f)) { description = colorDescStart + "Background wall" + colorDescEnd + backgroundWallDescEnd },
+                ],
+                [
+                    new OpLabel(0f, 0f, "Thickness (px):")                                                   { description = thicknessDescStart + "Background wall" + thicknessDescGeoEnd + backgroundWallDescEnd },
+                    BackgroundWallThicknessTextbox = new OpTextBox(BackgroundWallThickness, new(0f, 0f), 0f) { description = thicknessDescStart + "Background wall" + thicknessDescGeoEnd + backgroundWallDescEnd },
+                    new OpLabel(0f, 0f, "Enable?")                                                { description = enableDescStart + "Background walls." + backgroundWallDescEnd },
+                    EnableBackgroundWallsCheckbox = new OpCheckBox(EnableBackgroundWalls, 0f, 0f) { description = enableDescStart + "Background walls." + backgroundWallDescEnd },
+                ],
+            ],
+            [
+                [
                     new OpLabel(0f, 0f, "Semisolid color:")                               { description = colorDescStart + "Semisolid" + colorDescEnd + semisolidDescEnd },
                     SemisolidColorPicker = new OpColorPicker(SemisolidColor, new(0f, 0f)) { description = colorDescStart + "Semisolid" + colorDescEnd + semisolidDescEnd },
                 ],
@@ -279,8 +305,6 @@ public class HitboxViewerOptions : OptionInterface
                     new OpLabel(0f, 0f, "Enable?")                                      { description = enableDescStart + "Semisolids." + semisolidDescEnd },
                     EnableSemisolidsCheckbox = new OpCheckBox(EnableSemisolids, 0f, 0f) { description = enableDescStart + "Semisolids." + semisolidDescEnd },
                 ],
-            ],
-            [
                 [
                     new OpLabel(0f, 0f, "Pole color:")                          { description = colorDescStart + "Pole" + colorDescEnd + poleDescEnd },
                     PoleColorPicker = new OpColorPicker(PoleColor, new(0f, 0f)) { description = colorDescStart + "Pole" + colorDescEnd + poleDescEnd },
@@ -291,6 +315,8 @@ public class HitboxViewerOptions : OptionInterface
                     new OpLabel(0f, 0f, "Enable?")                            { description = enableDescStart + "Poles." + poleDescEnd },
                     EnablePolesCheckbox = new OpCheckBox(EnablePoles, 0f, 0f) { description = enableDescStart + "Poles." + poleDescEnd },
                 ],
+            ],
+            [
                 [
                     new OpLabel(0f, 0f, "TerrainCurve color:")                                  { description = colorDescStart + "TerrainCurve" + colorDescEnd + terrainCurveDescEnd },
                     TerrainCurveColorPicker = new OpColorPicker(TerrainCurveColor, new(0f, 0f)) { description = colorDescStart + "TerrainCurve" + colorDescEnd + terrainCurveDescEnd },
@@ -301,8 +327,6 @@ public class HitboxViewerOptions : OptionInterface
                     new OpLabel(0f, 0f, "Enable?")                                            { description = enableDescStart + "TerrainCurves." + terrainCurveDescEnd },
                     EnableTerrainCurvesCheckbox = new OpCheckBox(EnableTerrainCurves, 0f, 0f) { description = enableDescStart + "TerrainCurves." + terrainCurveDescEnd },
                 ],
-            ],
-            [
                 [
                     new OpLabel(0f, 0f, "ShortcutPusher color:")                                    { description = colorDescStart + "ShortcutPusher" + colorDescEnd + shortcutPusherDescEnd },
                     ShortcutPusherColorPicker = new OpColorPicker(ShortcutPusherColor, new(0f, 0f)) { description = colorDescStart + "ShortcutPusher" + colorDescEnd + shortcutPusherDescEnd },

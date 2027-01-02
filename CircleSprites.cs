@@ -189,7 +189,7 @@ public class CircleSprites
                 alpha = Math.Min(optionsInstance.ShortcutPusherThickness.Value / 100f, (optionsInstance.MaxCircleSpriteThickness.Value * 2) / diameter),
                 shader = CameraContainer.camera.game.rainWorld.Shaders["VectorCircle"]
             };
-            CameraContainer.container.AddChildAtIndex(circleSprite, 0); //Bit of a back but we want these to basically always render below everything else, so, always add them to the bottom of the list.
+            CameraContainer.container.AddChildAtIndex(circleSprite, 0); //Bit of a hack but we want these to basically always render below everything else, so, always add them to the bottom of the list.
         }
         public void Update()
         {

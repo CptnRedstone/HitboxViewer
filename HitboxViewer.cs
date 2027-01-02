@@ -24,6 +24,7 @@ namespace HitboxViewer;
  - Ropes
  - Shortcuts not correct?
  - What's a SuperSlope?! CurvedSlope?!
+ - Line sprite list is leaking...
 */
 
 public partial class HitboxViewer : BaseUnityPlugin

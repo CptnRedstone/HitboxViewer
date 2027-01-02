@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Unity.Mathematics;
 using UnityEngine;
 using static HitboxViewer.HitboxViewer;
 
@@ -26,7 +25,7 @@ public class TileSprites
             if (lineSprite.room is null)
             {
                 lineSprite.lineSprite.RemoveFromContainer();
-                LineSpriteList.Remove(LineSpriteList[i]);
+                LineSpriteList.Remove(lineSprite);
                 i--;
             }
             else
@@ -68,7 +67,7 @@ public class TileSprites
         }
     }
 
-    public static List<LineSprite> LineSpriteList = [];
+    public List<LineSprite> LineSpriteList = [];
     //public static ConditionalWeakTable<Room, LineSpriteWrapper> LineSpriteCwt = new();
     //public class LineSpriteWrapper
     //{
@@ -97,28 +96,25 @@ public class TileSprites
     {
         static bool CheckTileDataAtPos(AbstractRoom room, string fieldName, Room.Tile.TerrainType terrainType, Vector2Int pos, bool usingField)
         {
-            bool matchedTile;
             if (usingField)
             {
-                matchedTile = (bool)room.realizedRoom.Tiles[pos.x, pos.y].GetType().GetField(fieldName).GetValue(room.realizedRoom.Tiles[pos.x, pos.y]);
+                return (bool)room.realizedRoom.Tiles[pos.x, pos.y].GetType().GetField(fieldName).GetValue(room.realizedRoom.Tiles[pos.x, pos.y]);
             }
             else
             {
-                matchedTile = room.realizedRoom.Tiles[pos.x, pos.y].Terrain == terrainType;
+                return room.realizedRoom.Tiles[pos.x, pos.y].Terrain == terrainType;
             }
-            return matchedTile;
         }
         static bool CheckForAirGap(AbstractRoom room, Vector2Int sourcePos, Vector2Int checkDir)
         {
             Vector2Int safeCheckPos = new(Mathf.Clamp(sourcePos.x + checkDir.x, 0, room.realizedRoom.TileWidth - 1), Mathf.Clamp(sourcePos.y + checkDir.y, 0, room.realizedRoom.TileHeight - 1));
-            LogDebug(safeCheckPos + " " + room.realizedRoom.IdentifySlope(safeCheckPos)); //Always broken 100% of the time?!?!
             if (room.realizedRoom.Tiles[safeCheckPos.x, safeCheckPos.y].Terrain is Room.Tile.TerrainType.Slope)
             {
-                Room.SlopeDirection slopeType = room.realizedRoom.IdentifySlope(safeCheckPos);
-                     if (slopeType == Room.SlopeDirection.UpLeft   ) { return checkDir == Vector2Int.up   || checkDir == Vector2Int.left ; }
-                else if (slopeType == Room.SlopeDirection.UpRight  ) { return checkDir == Vector2Int.up   || checkDir == Vector2Int.right; }
-                else if (slopeType == Room.SlopeDirection.DownLeft ) { return checkDir == Vector2Int.down || checkDir == Vector2Int.left ; }
-                else if (slopeType == Room.SlopeDirection.DownRight) { return checkDir == Vector2Int.down || checkDir == Vector2Int.right; }
+                Room.SlopeDirection slopeType = room.realizedRoom.IdentifySlope(safeCheckPos.x, safeCheckPos.y); //Do NOT implicitly cast Vector2Int into the Vector2 overload. Worst mistake of my life.
+                     if (slopeType == Room.SlopeDirection.UpLeft   ) { return !(checkDir == Vector2Int.up   || checkDir == Vector2Int.left ); }
+                else if (slopeType == Room.SlopeDirection.UpRight  ) { return !(checkDir == Vector2Int.up   || checkDir == Vector2Int.right); }
+                else if (slopeType == Room.SlopeDirection.DownLeft ) { return !(checkDir == Vector2Int.down || checkDir == Vector2Int.left ); }
+                else if (slopeType == Room.SlopeDirection.DownRight) { return !(checkDir == Vector2Int.down || checkDir == Vector2Int.right); }
                 else
                 {
                     LogWarning("Slope at position " + safeCheckPos + " is broken! Assuming all faces are solid.");
@@ -164,14 +160,14 @@ public class TileSprites
                 {
                     if (toDraw[i, j])
                     {
-                        float length = 20f;
+                        float length = HitboxViewerConstants.pixelsPerTile;
                         while (toDraw[i, Math.Min(j + 1, room.realizedRoom.TileHeight - 1)] && j < room.realizedRoom.TileHeight - 1)
                         {
-                            length += 20f;
+                            length += HitboxViewerConstants.pixelsPerTile;
                             j++;
                         }
                         spriteList.Add(new(
-                            new("pixel") { width = thickness, height = length, color = color, alpha = optionsInstance.LineSpriteOpacity.Value },
+                            new("pixel") { width = thickness, height = length, color = color, alpha = optionsInstance.LineSpriteOpacity.Value / 100f},
                             room.realizedRoom,
                             new(
                                 (i * HitboxViewerConstants.pixelsPerTile) + Mathf.Lerp(thickness / 2f, HitboxViewerConstants.pixelsPerTile - (thickness / 2f), subtilePosition),
@@ -190,14 +186,14 @@ public class TileSprites
                 {
                     if (toDraw[i, j])
                     {
-                        float length = 20f;
+                        float length = HitboxViewerConstants.pixelsPerTile;
                         while (toDraw[Math.Min(i + 1, room.realizedRoom.TileWidth - 1), j] && i < room.realizedRoom.TileWidth - 1)
                         {
-                            length += 20f;
+                            length += HitboxViewerConstants.pixelsPerTile;
                             i++;
                         }
                         spriteList.Add(new(
-                            new("pixel") { width = length, height = thickness, color = color, alpha = optionsInstance.LineSpriteOpacity.Value },
+                            new("pixel") { width = length, height = thickness, color = color, alpha = optionsInstance.LineSpriteOpacity.Value / 100f },
                             room.realizedRoom,
                             new(
                                 (i + 1) * HitboxViewerConstants.pixelsPerTile - (length / 2f),
